@@ -9,7 +9,7 @@ results = model(['source-photos/3.png'])  # tutaj w nawiasach [] wpisujemy
 
 # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
 for result in results:
-    print("Ile wolnych miejsc: ")
+    print("Podaj ile wszystkich miejsc jest na parkingu: ")
     wszystkich_miejsc = input()
     wszystkich_miejsc = int(wszystkich_miejsc)
     boxes = result.boxes  # Tworzenie ramek wokół znalezionych elementów
