@@ -20,7 +20,7 @@ to entry markdown preview mode*
 8. program is ready to use
 
 # Architektura Programu
-```mermaid:
+```mermaid
 flowchart
 Start1(Pierwsze uruchomienie) --> GUI[GUI - zaznaczanie\nmiejsc parkingowych]
 GUI --> Dane[Utowrzenie pliku txt ze współrzędnymi]
