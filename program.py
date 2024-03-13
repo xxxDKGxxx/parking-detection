@@ -8,7 +8,7 @@ class my_model:
         self.model = YOLO('models/yolov8x.pt')  # tutaj biorę gotowy najcięższy model,
                                                 # bo nie zależy nam na czasie aż takbardzo
 
-        self.results = self.model(self.path_to_files)   # tutaj w nawiasach [] wpisujemy
+        self.results = self.model(self.path_to_files, conf=0.3)   # tutaj w nawiasach [] wpisujemy
                                                         # po przecinku pliku, które wrzucamy
         self.names = self.model.names
 
