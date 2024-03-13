@@ -51,7 +51,7 @@ class my_model:
     def __output_console(self, result, i):
         print("Suma zajętych miejsc:", self.zajete_miejsca)
         print("Zatem wolnych jest miejsc:", self.wszystkich_miejsc - self.zajete_miejsca, "\n")
-        result.save(filename=str('results-photos/result.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
+        result.save(filename=str('results-photos/result' + str(i) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
 
 if __name__ == "__main__":
     mod = my_model(sys.argv[1:])
