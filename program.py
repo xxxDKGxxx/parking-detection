@@ -46,6 +46,7 @@ class my_model:
             
 
             # tutaj liczę wystąpienia (tworzę słownik i wartości to ilość wystąpień)
+            # sorry koledzy, wiem, że z tego nic nie widać, ale działa i jak coś to pytajcie
             for object in self.list_of_object:
                 self.number_of_objects[object] = self.results[i].boxes.cls.tolist().count(list(self.names)[list(self.names.values()).index(object)])
 
