@@ -1,5 +1,5 @@
 from ultralytics import YOLO
-import sys, copy
+import sys, copy, json
 
 class my_model:
     def __init__(self, path):
@@ -25,7 +25,13 @@ class my_model:
         self.number_of_objects = {}
         # Lista dictów ze współrzędnymi kolejnych obiektów 
         self.objects_coordinates = []
-
+        try:
+            file = open("coords.txt", "r")
+        except FileNotFoundError:
+            print("Nie istnieje plik z definicją pól parkingowych!")
+            quit()
+        self.parking_coordinates = json.load(file)
+        file.close()
     # funkcje pomocnicze:
     def __input_spots(self):
         print("\nPodaj ile wszystkich miejsc jest na parkingu:")
