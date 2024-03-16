@@ -101,14 +101,14 @@ class ImageCropper:
         ratio = float(self.img.size[1]) / self.img.size[0]
         if self.img.size[0] > 1200:
             self.scale = self.img.size[0] / 1200
-            self.resized_img = self.img.resize( (self.img.size[0] / self.scale,
-                                                   self.img.size[1] / self.scale),
-                                                Image.ANTIALIAS )
+            self.resized_img = self.img.resize( (int(self.img.size[0] / self.scale),
+                                                   int(self.img.size[1] / self.scale)),
+                                                Image.Resampling.LANCZOS )
         if self.img.size[1] > 800:
             self.scale = self.img.size[1] / 800
-            self.resized_img = self.img.resize( (self.img.size[0] / self.scale,
-                                                    self.img.size[1] / self.scale),
-                                                Image.ANTIALIAS )
+            self.resized_img = self.img.resize( (int(self.img.size[0] / self.scale),
+                                                   int(self.img.size[1] / self.scale)),
+                                                Image.Resampling.LANCZOS )
         if self.img.size[0] <= 1200 and self.img.size[1] <= 800:
             self.resized_img = self.img
             self.scale = 1
@@ -136,7 +136,7 @@ class ImageCropper:
                self.box[1] * self.scale,
                self.box[2] * self.scale, 
                self.box[3] * self.scale)
-        self.coord.append({'x1': box[0], 'y1': box[1], 'x2': box[2],'y2': box[3], 'id': self.park_index})
+        self.coord.append({'x1': int(box[0]), 'y1': int(box[1]), 'x2': int(box[2]),'y2': int(box[3]), 'id': self.park_index})
         self.park_index += 1
        # try:
        #     cropped = self.img.crop(box)

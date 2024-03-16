@@ -25,6 +25,8 @@ class my_model:
         self.number_of_objects = {}
         # Lista dictów ze współrzędnymi kolejnych obiektów 
         self.objects_coordinates = []
+
+        # Czytanie wspolrzenych z pliku
         try:
             file = open("coords.txt", "r")
         except FileNotFoundError:
@@ -32,6 +34,7 @@ class my_model:
             quit()
         self.parking_coordinates = json.load(file)
         file.close()
+
     # funkcje pomocnicze:
     def __input_spots(self):
         print("\nPodaj ile wszystkich miejsc jest na parkingu:")
@@ -57,14 +60,55 @@ class my_model:
         # raz czy obiekty w miejscach parkingowych
         # dwa czy miejsca parkingowe w obiektach 
         # czy się przecinają krzyżowo
-        for i in range(len(self.objects_coordinates)):
-            print("Obiekt", i + 1, self.objects_coordinates[i])
+        # Przechowywanie zajetosci miejsc
+        self.empty = {}
+        for i in range(len(self.parking_coordinates)):
+            self.empty[i] = True
+        for i in range(len(self.parking_coordinates)):
+            for j in range(len(self.objects_coordinates)):
+                if ((self.objects_coordinates[j]['x1'] >= int(self.parking_coordinates[i]['x1']) and 
+                    self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x2']) and
+                    self.objects_coordinates[j]['y1'] >= int(self.parking_coordinates[i]['y1']) and 
+                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y2'])) 
+                    or
+                    (self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x1']) and 
+                    self.objects_coordinates[j]['x2'] <= int(self.parking_coordinates[i]['x2']) and
+                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y1']) and 
+                    self.objects_coordinates[j]['y2'] <= int(self.parking_coordinates[i]['y2']))
+                    or
+                    (self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x1']) and 
+                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x1']) and
+                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y1']) and 
+                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y1']))
+                    or
+                    (self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x1']) and 
+                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x1']) and
+                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y1']) and 
+                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y1']))
+                    or
+                    (self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x1']) and 
+                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x2']) and
+                    self.objects_coordinates[j]['y1'] >= int(self.parking_coordinates[i]['y1']) and 
+                    self.objects_coordinates[j]['y2'] <= int(self.parking_coordinates[i]['y2']))
+                    or
+                    (self.objects_coordinates[j]['x1'] >= int(self.parking_coordinates[i]['x1']) and 
+                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x2']) and
+                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y1']) and 
+                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y2']))
+                    ):
+                    self.empty[i] = False
+                else:
+                    if self.empty[i] == False:
+                        pass
+                    else:
+                        self.empty[i] = True
 
     def __output(self, result, i):
         print("\n\nObrazek", i + 1, "podsumowanie")
         print("Zliczone obiekty:\n", self.number_of_objects)
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
+        print("Wolne miejsca:", self.empty)
         result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
     # koniec fukncji pomocniczych
 
