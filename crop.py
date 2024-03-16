@@ -215,6 +215,7 @@ class ImageCropper:
 
 
 cropper = ImageCropper()
+
 if os.path.isdir(sys.argv[1]):
     cropper.set_directory(sys.argv[1])
 elif os.path.isfile(sys.argv[1]):
