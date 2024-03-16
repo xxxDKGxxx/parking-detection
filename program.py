@@ -5,20 +5,28 @@ class my_model:
     def __init__(self, path):
         # Ładowanie modelu
         self.path_to_files = path
-        self.model = YOLO('models/yolov8x.pt')  # tutaj biorę gotowy najcięższy model,
-                                                # bo nie zależy nam na czasie aż takbardzo
+        # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
+        self.model = YOLO('models/yolov8x.pt')  
 
-        self.results = self.model(self.path_to_files, conf=0.3)   # tutaj w nawiasach [] wpisujemy
-                                                        # po przecinku pliku, które wrzucamy
+        # Ścieżka, którą czyta i pewność
+        self.results = self.model(self.path_to_files, conf=0.3)
+                                                        
         self.names = self.model.names
 
         # wpisz nazwy obiektów, które mają być zliczane
         self.list_of_object = ['car', 'truck', 'bus', 'bicycle', 'person', 'motorcycle']
-        
+
+        # nazwy obiektów na id
+        self.list_of_object_ids = []
+        for object in self.list_of_object:
+            self.list_of_object_ids.append(list(self.names)[list(self.names.values()).index(object)])
+
+        # Ilość obiektów danego typu
         self.number_of_objects = {}
+        # Lista dictów ze współrzędnymi kolejnych obiektów 
         self.objects_coordinates = []
 
-
+    # funkcje pomocnicze:
     def __input_spots(self):
         print("\nPodaj ile wszystkich miejsc jest na parkingu:")
         self.wszystkich_miejsc = input()
@@ -31,12 +39,13 @@ class my_model:
 
     def __get_coords(self):
         coords = {} #zmienna pomocnicza do czytania kordów poszczególnych obiektów (lewy górny, prawy dolny)
-        for i in range(self.sum):
-            coords['x1'] = (int(self.boxes.xyxy[i][0].item()))
-            coords['y1'] = (int(self.boxes.xyxy[i][1].item()))
-            coords['x2'] = (int(self.boxes.xyxy[i][2].item()))
-            coords['y2'] = (int(self.boxes.xyxy[i][3].item()))
-            self.objects_coordinates.append(copy.deepcopy(coords))
+        for i in range(len(self.boxes.xyxy)):
+            if int(self.boxes.cls.tolist()[i]) in self.list_of_object_ids:
+                coords['x1'] = (int(self.boxes.xyxy[i][0].item()))
+                coords['y1'] = (int(self.boxes.xyxy[i][1].item()))
+                coords['x2'] = (int(self.boxes.xyxy[i][2].item()))
+                coords['y2'] = (int(self.boxes.xyxy[i][3].item()))
+                self.objects_coordinates.append(copy.deepcopy(coords))
 
 
     def __output(self, result, i):
@@ -45,7 +54,7 @@ class my_model:
         print("Wykrytych obiektow:", self.sum)
         print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
-
+    # koniec fukncji pomocniczych
 
     # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
     def run(self):       
