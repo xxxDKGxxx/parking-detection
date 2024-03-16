@@ -47,12 +47,18 @@ class my_model:
                 coords['y2'] = (int(self.boxes.xyxy[i][3].item()))
                 self.objects_coordinates.append(copy.deepcopy(coords))
 
+    def __colision_detection(self):
+        # raz czy obiekty w miejscach parkingowych
+        # dwa czy miejsca parkingowe w obiektach 
+        # czy się przecinają krzyżowo
+        for i in range(len(self.objects_coordinates)):
+            print("Obiekt", i + 1, self.objects_coordinates[i])
 
     def __output(self, result, i):
         print("\n\nObrazek", i + 1, "podsumowanie")
         print("Zliczone obiekty:\n", self.number_of_objects)
         print("Wykrytych obiektow:", self.sum)
-        print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
+        #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
     # koniec fukncji pomocniczych
 
@@ -76,6 +82,8 @@ class my_model:
             self.__sum()
             # Pobiera współrzędne w pixelach wykrytych obiektów
             self.__get_coords()
+            # Wykrywanie zajętych miejsc
+            self.__colision_detection()
 
             # Wyświetlanie na konsole i zapisywanie do pamięci wyników
             self.__output(result, i)
