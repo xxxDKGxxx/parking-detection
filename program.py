@@ -1,5 +1,5 @@
 from ultralytics import YOLO
-import sys
+import sys, copy
 
 class my_model:
     def __init__(self, path):
@@ -16,46 +16,66 @@ class my_model:
         self.list_of_object = ['car', 'truck', 'bus', 'bicycle', 'person', 'motorcycle']
         
         self.number_of_objects = {}
+        self.objects_coordinates = []
+
 
     def __input_spots(self):
         print("\nPodaj ile wszystkich miejsc jest na parkingu:")
         self.wszystkich_miejsc = input()
         self.wszystkich_miejsc = int(self.wszystkich_miejsc)
+    
+    def __sum(self):
+        self.sum = 0
+        for object in self.number_of_objects:
+            self.sum = self.sum + self.number_of_objects[object]
 
-    def __output_console(self, result, i):
+    def __get_coords(self):
+        coords = {} #zmienna pomocnicza do czytania kordów poszczególnych obiektów (lewy górny, prawy dolny)
+        for i in range(self.sum):
+            coords['x1'] = (int(self.boxes.xyxy[i][0].item()))
+            coords['y1'] = (int(self.boxes.xyxy[i][1].item()))
+            coords['x2'] = (int(self.boxes.xyxy[i][2].item()))
+            coords['y2'] = (int(self.boxes.xyxy[i][3].item()))
+            self.objects_coordinates.append(copy.deepcopy(coords))
+
+
+    def __output(self, result, i):
+        print("\n\nObrazek", i + 1, "podsumowanie")
         print("Zliczone obiekty:\n", self.number_of_objects)
-        # print("\nSuma zajętych miejsc:", self.zajete_miejsca)
-        # print("Zatem wolnych jest miejsc:", self.wszystkich_miejsc - self.zajete_miejsca, "\n")
+        print("Wykrytych obiektow:", self.sum)
+        print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
 
+
     # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
-    def process(self):       
+    def run(self):       
         #zmienna i zeby mozna bylo kilka zdjec na raz
         i = 0
 
         for result in self.results:
 
-            self.__input_spots() # Pobiera od użytkownika całkowitą ilość miejsc na parkingu
+            # self.__input_spots() # Pobiera od użytkownika całkowitą ilość miejsc na parkingu
 
             self.boxes = result.boxes  # Tworzenie ramek wokół znalezionych elementów
-
-            # rzeczy domyślne generalnie niech się dzieją, ale dla nas na razie nie istotne
-            self.masks = result.masks  # Masks object for segmentation masks outputs
-            self.keypoints = result.keypoints  # Keypoints object for pose outputs
-            self.probs = result.probs  # Probs object for classification outputs
-            
 
             # tutaj liczę wystąpienia (tworzę słownik i wartości to ilość wystąpień)
             # sorry koledzy, wiem, że z tego nic nie widać, ale działa i jak coś to pytajcie
             for object in self.list_of_object:
                 self.number_of_objects[object] = self.results[i].boxes.cls.tolist().count(list(self.names)[list(self.names.values()).index(object)])
 
-            self.zajete_miejsca = 0 #tutaj jakas funkcja zliczajaca, ale na razie jest nie potrzebna
-            self.__output_console(result, i)
+            # Zlicza ilość znalezionych obiektów
+            self.__sum()
+            # Pobiera współrzędne w pixelach wykrytych obiektów
+            self.__get_coords()
 
-            #result.show()  # display to screen
+            # Wyświetlanie na konsole i zapisywanie do pamięci wyników
+            self.__output(result, i)
+
+            # Ustawianie zmiennych pod nowe zdjęcie
             i+=1
+            self.objects_coordinates.clear()
+
 
 if __name__ == "__main__":
     mod = my_model(sys.argv[1:])
-    mod.process()
+    mod.run()
