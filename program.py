@@ -110,6 +110,12 @@ class my_model:
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         print("Wolne miejsca:", self.empty)
         result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
+        try:
+            TABfile = open("empty.txt", 'w')
+        except FileNotFoundError:
+            TABfile = open("empty.txt", 'x')
+        json.dump(self.empty, TABfile, indent=2)
+        TABfile.close()
     # koniec fukncji pomocniczych
 
     # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
