@@ -21,7 +21,7 @@ class visualisation:
             quit()
         self.empty = json.load(file)
         file.close()
-        image = cv2.imread("cos.png")
+        image = cv2.imread("source-photos/przyklad.jpeg")
 
         for i in range(len(self.empty)):
             self.start = (self.parking_coordinates[i]['x1'],self.parking_coordinates[i]['y1'])
