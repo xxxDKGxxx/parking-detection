@@ -1,6 +1,7 @@
 import numpy as np
 import cv2 as cv
 from matplotlib import pyplot as plt
+import sys
  
 class Visualisation:
       def __init__(self, source_file):
@@ -29,6 +30,7 @@ class Visualisation:
                   
             # create a histogram bright curve
             plt.hist(self.img_gray.ravel(),256,[0,256], color = '#9f9f9f')
+
             # print window of histogram
             start_index = self.source_file[::-1].find('/')
             if start_index != -1:
@@ -42,8 +44,6 @@ class Visualisation:
             plt.show()
 
 if __name__ == "__main__":
-      #source_file = 'poprawione.jpg'
-      #source_file = 'test_proc.jpg'
-      #source_file = 'results-photos/result2.jpg'
-      visualisation = Visualisation('test_proc.jpg')
-      visualisation.run()
+      for name in sys.argv[1:]:
+            visualisation = Visualisation(name)
+            visualisation.run()
