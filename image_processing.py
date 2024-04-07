@@ -3,7 +3,10 @@ import cv2 as cv
 from matplotlib import pyplot as plt
  
 #source_file = 'poprawione.jpg'
-source_file = 'test_proc.jpg'
+#source_file = 'test_proc.jpg'
+#source_file = 'results-photos/result2.jpg'
+#source_file = 'source-photos/or.jpeg'
+source_file = 'source-photos/5.jpg'
 
 #Color and grayscale
 img = cv.imread(source_file)

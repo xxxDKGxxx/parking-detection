@@ -2,7 +2,8 @@ import numpy as np
 import cv2 as cv
 from numpy import sqrt
 
-source_file = 'source-photos/noc.jpg'
+#source_file = 'source-photos/noc.jpg'
+source_file = 'source-photos/org.jpeg'
 #source_file = 'source-photos/-Hksevpf.jpeg'
 
 # Open image

@@ -6,7 +6,7 @@ class my_model:
         # Ładowanie modelu
         self.path_to_files = path
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
-        self.model = YOLO('models/yolov8x.pt')  
+        self.model = YOLO('models/yolov9-e-converted.pt')  
 
         # Ścieżka, którą czyta i pewność
         self.results = self.model(self.path_to_files, conf=0.3)
