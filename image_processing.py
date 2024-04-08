@@ -34,13 +34,15 @@ class Visualisation:
             # print window of histogram
             start_index = self.source_file[::-1].find('/')
             if start_index != -1:
-                  plt.title(self.source_file[start_index:len(self.source_file)], fontsize = 25)
+                  plt.title(self.source_file[len(self.source_file) -start_index:len(self.source_file)], fontsize = 20)
             else:
-                  plt.title(self.source_file, fontsize = 25)
+                  plt.title(self.source_file, fontsize = 20)
             plt.xlim([0,256])
             plt.xlabel("value", fontsize = 20)
             plt.ylabel("number", fontsize = 20)
             plt.grid('both')
+            mng = plt.get_current_fig_manager()
+            mng.window.showMaximized()
             plt.show()
 
 if __name__ == "__main__":
