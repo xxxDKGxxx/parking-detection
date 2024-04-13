@@ -36,7 +36,7 @@ class Normalization:
         for i in range(len(grayscale_sub)):
             for j in range(len(grayscale_sub[0])):
                 if(grayscale_sub[i][j]>grayscale_equalize_adapthist[i][j]):
-                    grayscale_sub[i][j] -= grayscale_equalize_adapthist[i][j]
+                    grayscale_sub[i][j] = grayscale_sub[i][j] - grayscale_equalize_adapthist[i][j]
                 else:
                     grayscale_sub[i][j] = grayscale_equalize_adapthist[i][j] - grayscale_sub[i][j]
 
