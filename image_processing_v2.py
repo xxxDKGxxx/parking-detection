@@ -3,8 +3,9 @@ from skimage.transform import resize
 from skimage.color import rgb2gray
 import matplotlib as plt
 from matplotlib import image
-import sys
+import sys, os
 import copy
+import errno
 
 class Normalization:
     def __init__(self, source_file = 'source-photos/org.jpeg', output = './', size_of_image = 1080, sub = 'average.jpeg'):
@@ -17,6 +18,7 @@ class Normalization:
 
         # Read image
         img = io.imread(self.source_file)
+        # Zmodyfikować dla zdjęć nocnych
         img_sub = io.imread(self.sub)
 
         # Resize
@@ -62,6 +64,42 @@ class Normalization:
         plt.image.imsave('results-photos/sub_equalize_adapthist/' + self.output + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '.jpg', grayscale_sub, cmap='gray')
 
 if __name__ == "__main__":
+    
+    try:
+        os.mkdir('results-photos')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/equalize_hist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/equalize_adapthist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/sub_equalize_hist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/sub_equalize_adapthist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
     for i in sys.argv[1:]:
-        equalise = Normalization(i)
+        equalise = Normalization(i, size_of_image = 900)
         equalise.run()
