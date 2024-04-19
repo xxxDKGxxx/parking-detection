@@ -8,7 +8,7 @@ import copy
 import errno
 
 class Normalization:
-    def __init__(self, source_file = 'source-photos/org.jpeg', output = './', size_of_image = 1080, sub = 'average.jpeg'):
+    def __init__(self, source_file = 'source-photos/org.jpeg', output = './', size_of_image = 1080, sub = 'average.jpg'):
         self.source_file = source_file
         self.size_of_image = size_of_image
         self.output = output
