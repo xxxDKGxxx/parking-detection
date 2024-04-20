@@ -14,12 +14,13 @@ class Hist:
       #Color and grayscale
       def run(self):
 
-            color = ('b','g','r')
+            #color = ('b','g','r')
 
             # create a histogram color curves (RGB)
+            '''
             for i,col in enumerate(color):
                   histr = cv.calcHist([self.img],[i],None,[256],[0,256])
-                  plt.plot(histr,color = col)
+                  plt.plot(histr,color = col)'''
                   
             # create a histogram bright curve
             plt.hist(self.img_gray.ravel(),256,[0,256], color = '#9f9f9f')
