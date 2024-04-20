@@ -150,5 +150,6 @@ class my_model:
 
 
 if __name__ == "__main__":
-    mod = my_model(sys.argv[1:])
-    mod.run()
+    for image in sys.argv[1:]:
+        mod = my_model(image)
+        mod.run()
