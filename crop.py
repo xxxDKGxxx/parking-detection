@@ -174,9 +174,9 @@ class ImageCropper:
             self.root.destroy()
         elif event.char == 's':
             try:
-                file = open("coords.txt", 'w')
+                file = open("tmp_files/coords.txt", 'w')
             except FileNotFoundError:
-                file = open("coords.txt", 'x')
+                file = open("tmp_files/coords.txt", 'x')
             json.dump(self.coord, file, indent=2)
             print("Koordynaty zapisane!")
             file.close()

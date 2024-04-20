@@ -28,7 +28,7 @@ class my_model:
 
         # Czytanie wspolrzenych z pliku
         try:
-            file = open("coords.txt", "r")
+            file = open("tmp_files/coords.txt", "r")
         except FileNotFoundError:
             print("Nie istnieje plik z definicją pól parkingowych!")
             quit()
@@ -111,9 +111,9 @@ class my_model:
         print("Wolne miejsca:", self.empty)
         result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
         try:
-            TABfile = open("empty.txt", 'w')
+            TABfile = open("tmp_files/empty.txt", 'w')
         except FileNotFoundError:
-            TABfile = open("empty.txt", 'x')
+            TABfile = open("tmp_files/empty.txt", 'x')
         json.dump(self.empty, TABfile, indent=2)
         TABfile.close()
     # koniec fukncji pomocniczych

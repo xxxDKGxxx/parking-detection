@@ -7,7 +7,7 @@ class Visualisation:
         self.path_to_files = path
                 # Czytanie wspolrzenych z pliku
         try:
-            file = open("coords.txt", "r")
+            file = open("tmp_files/coords.txt", "r")
         except FileNotFoundError:
             print("Nie istnieje plik z definicją pól parkingowych!")
             quit()
@@ -15,13 +15,14 @@ class Visualisation:
         file.close()
 
         try:
-            file = open("empty.txt", "r")
+            file = open("tmp_files/empty.txt", "r")
         except FileNotFoundError:
             print("Nie istnieje plik z definicją pól parkingowych!")
             quit()
         self.empty = json.load(file)
         file.close()
-        image = cv2.imread("source-photos/przyklad.jpeg")
+
+        image = cv2.imread(str(self.path_to_files[0]))
 
         for i in range(len(self.empty)):
             self.start = (self.parking_coordinates[i]['x1'],self.parking_coordinates[i]['y1'])
@@ -32,11 +33,11 @@ class Visualisation:
 
             else:
                 cv2.rectangle(image, self.start, self.end, (0,255,0), 5)
-        filename = 'savedImage.jpg'
+        # filename = 'results-photos/visualisation_parking_slots.jpg'
   
         # Using cv2.imwrite() method 
         # Saving the image 
-        cv2.imwrite(filename, image) 
+        cv2.imwrite('results-photos/visualisation_parking_slots.jpg', image) 
 
 if __name__ == "__main__":
     mod = Visualisation(sys.argv[1:])
