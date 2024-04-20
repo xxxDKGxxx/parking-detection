@@ -2,9 +2,10 @@ from ultralytics import YOLO
 import sys, copy, json
 
 class my_model:
-    def __init__(self, path):
+    def __init__(self, path, i):
         # Ładowanie modelu
         self.path_to_files = path
+        self.i = i
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
         self.model = YOLO('models/yolov8x.pt')  
 
@@ -109,7 +110,7 @@ class my_model:
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         print("Wolne miejsca:", self.empty)
-        result.save(filename=str('results-photos/result' + str(i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
+        result.save(filename=str('results-photos/result' + str(self.i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
         try:
             TABfile = open("tmp_files/empty.txt", 'w')
         except FileNotFoundError:
@@ -150,6 +151,8 @@ class my_model:
 
 
 if __name__ == "__main__":
+    i = 0
     for image in sys.argv[1:]:
-        mod = my_model(image)
+        i += 1
+        mod = my_model(image, i)
         mod.run()
