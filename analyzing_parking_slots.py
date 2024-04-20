@@ -9,8 +9,7 @@ class my_model:
         self.i = i
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
         self.model_path = "yolov8l.pt"
-        self.model = YOLO(model_path)
-        self.model = YOLO('models/yolov8x.pt')
+        self.model = YOLO(self.model_path)
 
         # Ścieżka, którą czyta i pewność
         self.results = self.model(self.path_to_files, conf=0.3)
@@ -171,3 +170,4 @@ if __name__ == "__main__":
         i += 1
         mod = my_model(image, i)
         mod.run()
+#koemntarz na samym dole
