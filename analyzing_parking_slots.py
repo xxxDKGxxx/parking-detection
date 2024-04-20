@@ -171,3 +171,4 @@ if __name__ == "__main__":
         mod = my_model(image, i)
         mod.run()
 #koemntarz na samym dole
+#KochamPTI
