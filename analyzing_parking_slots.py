@@ -5,13 +5,13 @@ class my_model:
     def __init__(self, path, i):
         # Ładowanie modelu
         self.path_to_files = path
+        self.filename = self.path_to_files[self.path_to_files.rfind('/') + 1:self.path_to_files.rfind('.')]
         self.i = i
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
-        self.model = YOLO('/home/xxxdkgxxx/parking_detection/train/modele/equalizehist/detect/train/weights/best.pt')
+        self.model = YOLO('/home/xxxdkgxxx/parking_detection/train/modele/sub_equalize_hist/detect/train/weights/best.pt')
 
         # Ścieżka, którą czyta i pewność
         self.results = self.model(self.path_to_files, conf=0.3)
-                                                        
         self.names = self.model.names
 
         # wpisz nazwy obiektów, które mają być zliczane
@@ -110,13 +110,20 @@ class my_model:
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         print("Wolne miejsca:", self.empty)
-        result.save(filename=str('results-photos/result' + str(self.i + 1) +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
+        result.save(filename=str('results-photos/' + self.filename  + '_result' +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
         try:
             TABfile = open("tmp_files/empty.txt", 'w')
         except FileNotFoundError:
             TABfile = open("tmp_files/empty.txt", 'x')
         json.dump(self.empty, TABfile, indent=2)
         TABfile.close()
+
+        try:
+            RESfile = open("tmp_files/count.txt", 'a')
+        except FileNotFoundError:
+            RESfile = open("tmp_files/empty.txt", 'x')
+        RESfile.write(str(self.filename) + ': ' + str(self.sum) + '\n')
+        RESfile.close()
     # koniec fukncji pomocniczych
 
     # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
