@@ -8,7 +8,7 @@ class my_model:
         self.filename = self.path_to_files[self.path_to_files.rfind('/') + 1:self.path_to_files.rfind('.')]
         self.i = i
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
-        self.model = YOLO('/home/xxxdkgxxx/parking_detection/train/modele/equlisedadapthist/detect/train/weights/best.pt')
+        self.model = YOLO('models/yolov8x.pt')
 
         # Ścieżka, którą czyta i pewność
         self.results = self.model(self.path_to_files, conf=0.3)
