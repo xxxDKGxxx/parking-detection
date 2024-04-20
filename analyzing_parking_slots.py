@@ -1,6 +1,7 @@
 from ultralytics import YOLO
 import sys, copy, json
 # test dla Domina
+#LubieracuszkiziemniaczaneifavoursdlaArka
 class my_model:
     def __init__(self, path, i):
         # Ładowanie modelu
