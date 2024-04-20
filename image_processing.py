@@ -1,49 +1,105 @@
-import numpy as np
-import cv2 as cv
-from matplotlib import pyplot as plt
- 
-class Hist:
-      def __init__(self, source_file):
-            self.source_file = source_file
-            self.img = cv.imread(source_file)
-            assert self.img is not None, "file could not be read, check with os.path.exists()"
+from skimage import io, exposure
+from skimage.transform import resize
+from skimage.color import rgb2gray
+import matplotlib as plt
+from matplotlib import image
+import sys, os
+import copy
+import errno
 
-            self.img_gray = cv.imread(source_file, cv.IMREAD_GRAYSCALE)
+class Normalization:
+    def __init__(self, source_file = 'source-photos/org.jpeg', output = './', size_of_image = 1080, sub = 'average.jpg'):
+        self.source_file = source_file
+        self.size_of_image = size_of_image
+        self.output = output
+        self.sub = sub
 
-      #Color and grayscale
-      def run(self):
+    def run(self):
 
-            color = ('b','g','r')
+        # Read image
+        img = io.imread(self.source_file)
+        # Zmodyfikować dla zdjęć nocnych
+        img_sub = io.imread(self.sub)
 
-            # create a histogram color curves (RGB)
-            for i,col in enumerate(color):
-                  histr = cv.calcHist([self.img],[i],None,[256],[0,256])
-                  plt.plot(histr,color = col)
+        # Resize
+        img = resize(img, (self.size_of_image , self.size_of_image))
+        img_sub = resize(img_sub, (self.size_of_image , self.size_of_image))
 
-                  # print info
-                  '''
-                  print(color[i])
-                  for j in range(len(histr)):
-                  print(j, int(histr[j][0]))
-                  ''' 
-                  
-            # create a histogram bright curve
-            plt.hist(self.img_gray.ravel(),256,[0,256], color = '#9f9f9f')
-            # print window of histogram
-            start_index = self.source_file[::-1].find('/')
-            if start_index != -1:
-                  plt.title(self.source_file[start_index:len(self.source_file)], fontsize = 25)
-            else:
-                  plt.title(self.source_file, fontsize = 25)
-            plt.xlim([0,256])
-            plt.xlabel("value", fontsize = 20)
-            plt.ylabel("number", fontsize = 20)
-            plt.grid('both')
-            plt.show()
+        # Convert to grayscale
+        grayscale_equalize_hist = rgb2gray(img)
+        grayscale_equalize_adapthist = rgb2gray(img)
+
+        grayscale_equalize_hist_sub = rgb2gray(img_sub)
+        grayscale_equalize_adapthist_sub = rgb2gray(img_sub)
+
+        # Equalizations
+        grayscale_equalize_hist[:, :] = exposure.equalize_hist(grayscale_equalize_hist[:, :], nbins=256)
+        grayscale_equalize_adapthist[:, :] = exposure.equalize_adapthist(grayscale_equalize_adapthist[:, :], nbins=256)
+        grayscale_equalize_hist_sub[:, :] = exposure.equalize_hist(grayscale_equalize_hist_sub[:, :], nbins=256)
+        grayscale_equalize_adapthist_sub[:, :] = exposure.equalize_adapthist(grayscale_equalize_adapthist_sub[:, :], nbins=256)
+
+        grayscale_sub = copy.deepcopy(grayscale_equalize_adapthist)
+        grayscale_sub_equalize_hist = copy.deepcopy(grayscale_equalize_hist)
+
+        # Sub_equalize_adapthist
+        for i in range(len(grayscale_sub)):
+            for j in range(len(grayscale_sub[0])):
+                grayscale_sub[i][j] = abs(grayscale_sub[i][j] - grayscale_equalize_adapthist_sub[i][j])
+        
+        # Sub_equalize_hist
+        for i in range(len(grayscale_sub_equalize_hist)):
+            for j in range(len(grayscale_sub_equalize_hist[0])):
+                grayscale_sub_equalize_hist[i][j] = abs(grayscale_sub_equalize_hist[i][j] - grayscale_equalize_hist_sub[i][j])
+
+        # Save images
+        index1 = self.source_file[::-1].find('/')
+        if index1 == -1:
+            index1 = len(self.source_file)
+            
+        index2 = self.source_file[::-1].find('.')
+
+        plt.image.imsave('results-photos/equalize_hist/' + self.output + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '.jpg', grayscale_equalize_hist, cmap='gray')
+        plt.image.imsave('results-photos/equalize_adapthist/' + self.output + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '.jpg', grayscale_equalize_adapthist, cmap='gray')
+        plt.image.imsave('results-photos/sub_equalize_hist/' + self.output + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '.jpg', grayscale_sub_equalize_hist, cmap='gray')
+        plt.image.imsave('results-photos/sub_equalize_adapthist/' + self.output + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '.jpg', grayscale_sub, cmap='gray')
 
 if __name__ == "__main__":
-      #source_file = 'poprawione.jpg'
-      #source_file = 'test_proc.jpg'
-      #source_file = 'results-photos/result2.jpg'
-      histogram = Hist('test_proc.jpg')
-      histogram.run()
+    
+    try:
+        os.mkdir('results-photos')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/equalize_hist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/equalize_adapthist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/sub_equalize_hist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    try:
+        os.mkdir('results-photos/sub_equalize_adapthist')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+
+    for i in sys.argv[1:]:
+        equalise = Normalization(i, size_of_image = 900)
+        equalise.run()

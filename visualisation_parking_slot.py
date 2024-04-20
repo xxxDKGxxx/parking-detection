@@ -2,7 +2,7 @@ import sys
 import cv2
 import json
 
-class visualisation:
+class Visualisation:
     def __init__(self, path):
         self.path_to_files = path
                 # Czytanie wspolrzenych z pliku
@@ -39,4 +39,4 @@ class visualisation:
         cv2.imwrite(filename, image) 
 
 if __name__ == "__main__":
-    mod = visualisation(sys.argv[1:])
+    mod = Visualisation(sys.argv[1:])
