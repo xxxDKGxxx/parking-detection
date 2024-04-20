@@ -26,13 +26,15 @@ class Hist:
             # print window of histogram
             start_index = self.source_file[::-1].find('/')
             if start_index != -1:
-                  plt.title(self.source_file[start_index:len(self.source_file)], fontsize = 25)
+                  title = self.source_file[len(self.source_file) - start_index:len(self.source_file)]
             else:
-                  plt.title(self.source_file, fontsize = 25)
+                  title = self.source_file
+            plt.title(title, fontsize = 25)
             plt.xlim([0,256])
-            plt.xlabel("value", fontsize = 20)
-            plt.ylabel("number", fontsize = 20)
+            plt.xlabel("jasność", fontsize = 15)
+            plt.ylabel("liczba pikseli", fontsize = 15)
             plt.grid('both')
+            plt.savefig('results-photos/histograms/' + title, bbox_inches = 'tight')
             plt.show()
 
 if __name__ == "__main__":
