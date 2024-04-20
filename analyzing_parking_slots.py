@@ -8,7 +8,7 @@ class my_model:
         self.filename = self.path_to_files[self.path_to_files.rfind('/') + 1:self.path_to_files.rfind('.')]
         self.i = i
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
-        self.model = YOLO('/home/xxxdkgxxx/parking_detection/train/modele/equlisedadapthist/detect/train/weights/best.pt')
+        self.model = YOLO('/home/xxxdkgxxx/parking_detection/train/modele/sub_equalize_hist/detect/train/weights/best.pt')
 
         # Ścieżka, którą czyta i pewność
         self.results = self.model(self.path_to_files, conf=0.3)
@@ -122,7 +122,7 @@ class my_model:
             RESfile = open("tmp_files/count.txt", 'a')
         except FileNotFoundError:
             RESfile = open("tmp_files/empty.txt", 'x')
-        RESfile.write(str(self.filename) + ': ' + str(self.sum) + '\n')
+        RESfile.write(str(self.i) + '. Image: ' + str(self.filename) + ' Number: ' + str(self.sum) + " <type: car> " + '\n')
         RESfile.close()
     # koniec fukncji pomocniczych
 
