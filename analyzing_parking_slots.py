@@ -7,7 +7,7 @@ class my_model:
         self.path_to_files = path
         self.i = i
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
-        self.model = YOLO('models/yolov8x.pt')  
+        self.model = YOLO('/home/xxxdkgxxx/parking_detection/train/modele/equalizehist/detect/train/weights/best.pt')
 
         # Ścieżka, którą czyta i pewność
         self.results = self.model(self.path_to_files, conf=0.3)
@@ -15,7 +15,7 @@ class my_model:
         self.names = self.model.names
 
         # wpisz nazwy obiektów, które mają być zliczane
-        self.list_of_object = ['car', 'truck', 'bus', 'bicycle', 'person', 'motorcycle']
+        self.list_of_object = ['car'] #, 'truck', 'bus', 'bicycle', 'person', 'motorcycle']
 
         # nazwy obiektów na id
         self.list_of_object_ids = []
@@ -105,7 +105,7 @@ class my_model:
                         self.empty[i] = True
 
     def __output(self, result, i):
-        print("\n\nObrazek", i + 1, "podsumowanie")
+        print("\n\nObrazek", self.i, "podsumowanie")
         print("Zliczone obiekty:\n", self.number_of_objects)
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
