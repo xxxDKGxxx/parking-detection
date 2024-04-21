@@ -55,6 +55,6 @@ if __name__ == "__main__":
                 raise
             pass
 
-        for j in range(100):
-            equalise = Resize(path, j+5)
+        for j in range(200):
+            equalise = Resize(path, j+105)
             equalise.run()
