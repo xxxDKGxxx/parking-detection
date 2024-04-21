@@ -7,10 +7,10 @@ import copy
 import errno
 
 class Resize:
-    def __init__(self, source_file = 'source-photos/org.jpeg', size_of_image = 1080, number = 0):
+    def __init__(self, source_file = 'source-photos/org.jpeg', size_of_image = 1080):
         self.source_file = source_file
         self.size_of_image = size_of_image
-        self.number = number
+        self.number = size_of_image
 
     def run(self):
 
@@ -27,7 +27,7 @@ class Resize:
             
         index2 = self.source_file[::-1].find('.')
 
-        plt.image.imsave('results-photos/resize/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + str(self.number) + '.jpg', resize_img)
+        plt.image.imsave('results-photos/resize/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '_rozmiar:'+ str(self.number) + 'x' + str(self.number) + '.jpg', resize_img)
 
 if __name__ == "__main__":
     
@@ -45,7 +45,16 @@ if __name__ == "__main__":
             raise
         pass
 
-    for i in sys.argv[1:]:
-        for j in range(10):
-            equalise = Resize(i, (j+1)*100, j)
+    for path in sys.argv[1:]:
+
+        try:
+            filename = path[path.rfind('/') + 1:path.rfind('.')]
+            os.mkdir('results-photos/resize/' + filename)
+        except OSError as exc:
+            if exc.errno != errno.EEXIST:
+                raise
+            pass
+
+        for j in range(100):
+            equalise = Resize(path, j+5)
             equalise.run()
