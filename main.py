@@ -2,8 +2,9 @@ from get_frames import get_frames_from_url
 from image_processing_main import Normalization
 import sys
 import cv2 as cv
-from analyzing_parking_slots import my_model
+from analyzing_parking_slots_main import my_model
 from ultralytics import YOLO
+from visualisation_parking_slots_main import Visualisation
 
 class Detection:
     def __init__(self, link):
@@ -13,7 +14,10 @@ class Detection:
             normalization = Normalization('tmp_files/frame.jpg')
             normalization.run()
             mod = my_model('tmp_files/frame_edit.jpg')
+            print("jeszcze dziala")
             mod.run()
+            visualisation = Visualisation('tmp_files/frame.jpg')
+
 
 
 if __name__ == "__main__":

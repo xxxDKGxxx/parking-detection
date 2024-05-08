@@ -22,8 +22,8 @@ class Visualisation:
         self.empty = json.load(file)
         file.close()
 
-        image = cv2.imread(str(self.path_to_files[0]))
-
+        image = cv2.imread(self.path_to_files)
+        
         for i in range(len(self.empty)):
             self.start = (self.parking_coordinates[i]['x1'],self.parking_coordinates[i]['y1'])
             self.end = (self.parking_coordinates[i]['x2'],self.parking_coordinates[i]['y2'])
@@ -37,7 +37,7 @@ class Visualisation:
   
         # Using cv2.imwrite() method 
         # Saving the image 
-        cv2.imwrite('results-photos/visualisation_parking_slots.jpg', image) 
+        cv2.imwrite('tmp_files/vis.jpg', image)
 
 if __name__ == "__main__":
     mod = Visualisation(sys.argv[1:])
