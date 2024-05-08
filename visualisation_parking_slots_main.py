@@ -27,7 +27,7 @@ class Visualisation:
         for i in range(len(self.empty)):
             self.start = (self.parking_coordinates[i]['x1'],self.parking_coordinates[i]['y1'])
             self.end = (self.parking_coordinates[i]['x2'],self.parking_coordinates[i]['y2'])
-            
+
             if(self.empty[str(i)] == False):
                 cv2.rectangle(image, self.start, self.end, (0,0,255), 5)
 
