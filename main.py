@@ -14,7 +14,6 @@ class Detection:
             normalization = Normalization('tmp_files/frame.jpg')
             normalization.run()
             mod = my_model('tmp_files/frame_edit.jpg')
-            print("jeszcze dziala")
             mod.run()
             visualisation = Visualisation('tmp_files/frame.jpg')
 
@@ -26,7 +25,7 @@ if __name__ == "__main__":
             try:
                 detection = Detection(sys.argv[2])
             except:
-                print("Nie podano linku")
+                print("Nie podano linku lub jest on wadliwy")
 
         elif sys.argv[1] == 'selection':
             print("selection")
