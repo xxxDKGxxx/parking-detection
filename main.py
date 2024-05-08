@@ -1,14 +1,35 @@
-import get_frames
+from get_frames import get_frames_from_url
+from image_processing_main import Normalization
 import sys
+import cv2 as cv
+from analyzing_parking_slots import my_model
+from ultralytics import YOLO
+
+class Detection:
+    def __init__(self, link):
+        #while True:
+            self.frame = get_frames_from_url(link, 10, 1)
+            cv.imwrite('tmp_files/frame.jpg', self.frame[0])
+            normalization = Normalization('tmp_files/frame.jpg')
+            normalization.run()
+            mod = my_model('tmp_files/frame_edit.jpg')
+            mod.run()
+
 
 if __name__ == "__main__":
     try:
         if sys.argv[1] == 'detection':
-            print("detection")
+            try:
+                detection = Detection(sys.argv[2])
+            except:
+                print("Nie podano linku")
+
         elif sys.argv[1] == 'selection':
             print("selection")
+
         else:
             print("Nie poprawny arugment wywolania")
+
     except:
         print("Nie podano arugentu wywoloania")
         print("Poprawna skladnia:")

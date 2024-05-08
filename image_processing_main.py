@@ -1,0 +1,37 @@
+from skimage import io, exposure
+from skimage.transform import resize
+from skimage.color import rgb2gray
+import matplotlib as plt
+from matplotlib import image
+import sys, os
+import copy
+import errno
+
+class Normalization:
+    def __init__(self, source_file = 'source-photos/org.jpeg', output = './', size_of_image = 1080):
+        self.source_file = source_file
+        self.size_of_image = size_of_image
+
+    def run(self):
+
+        # Read image
+        img = io.imread(self.source_file)
+
+
+        # Resize
+        img = resize(img, (self.size_of_image , self.size_of_image))
+
+        # Convert to grayscale
+        grayscale_equalize_hist = rgb2gray(img)
+
+        # Equalization
+        grayscale_equalize_hist[:, :] = exposure.equalize_hist(grayscale_equalize_hist[:, :], nbins=256)
+        
+        # Save images
+        index1 = self.source_file[::-1].find('/')
+        if index1 == -1:
+            index1 = len(self.source_file)
+            
+        index2 = self.source_file[::-1].find('.')
+
+        plt.image.imsave('tmp_files/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '_edit.jpg', grayscale_equalize_hist, cmap='gray')
