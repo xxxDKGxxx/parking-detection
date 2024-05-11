@@ -2,18 +2,12 @@ from ultralytics import YOLO
 import sys, copy, json
 
 class my_model:
-    def __init__(self, path, i = 1):
-        # Ładowanie modelu
-        try:
-            RESfile = open("tmp_files/count.txt", 'w')
-        except FileNotFoundError:
-            RESfile = open("tmp_files/empty.txt", 'x')
-        RESfile.write("Zliczanie: \n")
-        RESfile.close()
-    
+    def __init__(self, path: str, i: int = 1) -> None:
+        # Inicjowanie zmiennych
         self.path_to_files = path
         self.filename = self.path_to_files[self.path_to_files.rfind('/') + 1:self.path_to_files.rfind('.')]
         self.i = i
+        # Ładowanie modelu
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
         self.model_path = "yolov8l.pt"
         self.model = YOLO(self.model_path)
@@ -23,7 +17,7 @@ class my_model:
         self.names = self.model.names
 
         # wpisz nazwy obiektów, które mają być zliczane
-        self.list_of_object = ['car'] #, 'truck', 'bus', 'bicycle', 'person', 'motorcycle']
+        self.list_of_object = ['car']
 
         # nazwy obiektów na id
         self.list_of_object_ids = []
@@ -32,10 +26,11 @@ class my_model:
 
         # Ilość obiektów danego typu
         self.number_of_objects = {}
+
         # Lista dictów ze współrzędnymi kolejnych obiektów 
         self.objects_coordinates = []
 
-        # Czytanie wspolrzenych z pliku
+        # Czytanie współrzędnych z pliku
         try:
             file = open("tmp_files/coords.txt", "r")
         except FileNotFoundError:
@@ -44,19 +39,27 @@ class my_model:
         self.parking_coordinates = json.load(file)
         file.close()
 
-    # funkcje pomocnicze:
-    def __input_spots(self):
+    # Funkcje pomocnicze:
+    def __input_spots(self) -> None:
         print("\nPodaj ile wszystkich miejsc jest na parkingu:")
         self.wszystkich_miejsc = input()
         self.wszystkich_miejsc = int(self.wszystkich_miejsc)
     
-    def __sum(self):
+    def __sum(self) -> None:
         self.sum = 0
         for object in self.number_of_objects:
             self.sum = self.sum + self.number_of_objects[object]
 
-    def __get_coords(self):
-        coords = {} #zmienna pomocnicza do czytania kordów poszczególnych obiektów (lewy górny, prawy dolny)
+    def __get_coords(self) -> None:
+        """
+        Funkcja zwracająca kordy do objects_coordinates
+        lista dictów z kordami x1, y1, x2, y2
+        """
+
+        # Zmienna pomocnicza do czytania kordów poszczególnych      
+        # obiektów (lewy górny, prawy dolny)
+        coords = {} 
+
         for i in range(len(self.boxes.xyxy)):
             if int(self.boxes.cls.tolist()[i]) in self.list_of_object_ids:
                 coords['x1'] = (int(self.boxes.xyxy[i][0].item()))
@@ -65,7 +68,7 @@ class my_model:
                 coords['y2'] = (int(self.boxes.xyxy[i][3].item()))
                 self.objects_coordinates.append(copy.deepcopy(coords))
 
-    def __colision_detection(self):
+    def __collision_detection(self) -> None:
         # raz czy obiekty w miejscach parkingowych
         # dwa czy miejsca parkingowe w obiektach 
         # czy się przecinają krzyżowo
@@ -126,18 +129,11 @@ class my_model:
             TABfile = open("tmp_files/empty.txt", 'x')
         json.dump(self.empty, TABfile, indent=2)
         TABfile.close()
-
-        try:
-            RESfile = open("tmp_files/count.txt", 'a')
-        except FileNotFoundError:
-            RESfile = open("tmp_files/empty.txt", 'x')
-        RESfile.write(str(self.i) + '. Image: ' + str(self.filename) + ' Number: ' + str(self.sum) + " <type: car> " + '\n')
-        RESfile.close()
-    # koniec fukncji pomocniczych
+    # koniec funkcji pomocniczych
 
     # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
     def run(self):       
-        #zmienna i zeby mozna bylo kilka zdjec na raz
+        #zmienna i zeby mozna było kilka zdjec na raz
         i = 0
 
         for result in self.results:
@@ -153,10 +149,12 @@ class my_model:
 
             # Zlicza ilość znalezionych obiektów
             self.__sum()
+
             # Pobiera współrzędne w pixelach wykrytych obiektów
             self.__get_coords()
+
             # Wykrywanie zajętych miejsc
-            self.__colision_detection()
+            self.__collision_detection()
 
             # Wyświetlanie na konsole i zapisywanie do pamięci wyników
             self.__output(result, i)
