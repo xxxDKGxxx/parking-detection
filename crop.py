@@ -213,16 +213,16 @@ class ImageCropper:
         self.roll_image()
         self.root.mainloop()
 
+if __name__=='__main__':
+    cropper = ImageCropper()
 
-cropper = ImageCropper()
-
-if os.path.isdir(sys.argv[1]):
-    cropper.set_directory(sys.argv[1])
-elif os.path.isfile(sys.argv[1]):
-    cropper.set_file(sys.argv[1])
-else:
-    print(sys.argv[1] + ' is not a file or directory')
-    sys.exit()
-if len(sys.argv) > 2:
-    cropper.set_ratio(float(sys.argv[2]))
-cropper.run()
+    if os.path.isdir(sys.argv[1]):
+        cropper.set_directory(sys.argv[1])
+    elif os.path.isfile(sys.argv[1]):
+        cropper.set_file(sys.argv[1])
+    else:
+        print(sys.argv[1] + ' is not a file or directory')
+        sys.exit()
+    if len(sys.argv) > 2:
+        cropper.set_ratio(float(sys.argv[2]))
+    cropper.run()

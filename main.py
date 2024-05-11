@@ -1,10 +1,39 @@
 from get_frames import get_frames_from_url
 from image_processing_main import Normalization
+from image_processing_main import SelectionResize
 import sys
 import cv2 as cv
 from analyzing_parking_slots_main import my_model
 from ultralytics import YOLO
 from visualisation_parking_slots_main import Visualisation
+from crop import ImageCropper
+import os
+
+IMG_SIZE = 1088
+
+
+class Selection:
+    def __init__(self, link):
+        global IMG_SIZE
+        self.img_path = link # 'tmp_files/image.jpg'
+        #self.img = get_frames_from_url(link, 10, 1)
+        #cv.imwrite(self.img_path, self.img[0])
+        res = SelectionResize(self.img_path, size_of_image=IMG_SIZE)
+        res.do()
+        selection = ImageCropper()
+        self.img_edit_path = 'tmp_files/' + self.img_path[self.img_path.rfind('/'):self.img_path.rfind('.')] + '_res.jpg'
+        if os.path.isdir(self.img_edit_path):
+            selection.set_directory(self.img_edit_path)
+        elif os.path.isfile(self.img_edit_path):
+            selection.set_file(self.img_edit_path)
+        else:
+            print(self.img_edit_path + ' is not a file or directory')
+            sys.exit()
+        #if len(sys.argv) > 2:
+        #   cropper.set_ratio(float(sys.argv[2]))
+        selection.run()
+           
+
 
 class Detection:
     def __init__(self, link):
@@ -20,21 +49,20 @@ class Detection:
 
 
 if __name__ == "__main__":
-    try:
-        if sys.argv[1] == 'detection':
-            try:
-                detection = Detection(sys.argv[2])
-            except:
-                print("Nie podano linku lub jest on wadliwy")
+    #try:
+    if sys.argv[1] == 'detection':
+        try:
+            detection = Detection(sys.argv[2])
+        except:
+            print("Nie podano linku lub jest on wadliwy")
 
-        elif sys.argv[1] == 'selection':
-            print("selection")
+    elif sys.argv[1] == 'selection':
+        select = Selection(sys.argv[2])
+    else:
+        print("Nie poprawny arugment wywolania")
 
-        else:
-            print("Nie poprawny arugment wywolania")
-
-    except:
-        print("Nie podano arugentu wywoloania")
-        print("Poprawna skladnia:")
-        print("./main.py [detection/selection] link")
+    #except:
+        #print("Nie podano arugentu wywoloania")
+        #print("Poprawna skladnia:")
+        #print("./main.py [detection/selection] link")
         
