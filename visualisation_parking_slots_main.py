@@ -5,7 +5,6 @@ import json
 class Visualisation:
     def __init__(self, path: str) -> None:
         self.path_to_files = path
-        
         # Czytanie współrzędnych z pliku
         try:
             file = open("tmp_files/coords.txt", "r")
@@ -24,7 +23,7 @@ class Visualisation:
         file.close()
 
         image = cv2.imread(self.path_to_files)
-        
+        print(self.empty)
         for i in range(len(self.empty)):
             self.start = (self.parking_coordinates[i]['x1'],self.parking_coordinates[i]['y1'])
             self.end = (self.parking_coordinates[i]['x2'],self.parking_coordinates[i]['y2'])

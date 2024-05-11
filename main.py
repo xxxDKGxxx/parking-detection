@@ -5,6 +5,7 @@ from analyzing_parking_slots_main import my_model
 from visualisation_parking_slots_main import Visualisation
 from crop import ImageCropper
 
+# Zewnętrzne pliki
 from get_frames import get_frames_from_url
 from ultralytics import YOLO
 import cv2 as cv
@@ -60,7 +61,10 @@ class Detection:
         normalization.run()
         mod = my_model('tmp_files/frame_edit.jpg')
         mod.run()
-        visualisation = Visualisation('tmp_files/frame.jpg')
+
+        #res = SelectionResize('tmp_files/frame.jpg', size_of_image=IMG_SIZE)
+        #res.do()
+        visualisation = Visualisation('tmp_files/frame_edit_detection.jpg')
 
 
 if __name__ == "__main__":
