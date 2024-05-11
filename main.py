@@ -63,9 +63,6 @@ if __name__ == "__main__":
             select = Selection(sys.argv[2])
         else:
             print("Nie poprawny arugment wywolania")
-        else:
-            print("Nie poprawny argument wywolania")
-
     except:
         print("Nie podano argumentu wywolania")
         print("Poprawna skladnia:")
