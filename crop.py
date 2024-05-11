@@ -159,7 +159,7 @@ class ImageCropper:
 
 
     def __on_mouse_move(self, event):
-        self.box[2], self.box[3] = self.__fix_ratio_point(event.x, event.y)
+        self.box[2], self.box[3] = event.x, event.y #self.__fix_ratio_point(event.x, event.y)
         self.__refresh_rectangle()
 
     def __on_key_down(self, event):
@@ -207,7 +207,7 @@ class ImageCropper:
 
     def __refresh_rectangle(self):
         self.canvas.delete(self.rectangle)
-        self.rectangle = self.canvas.create_rectangle(self.box[0], self.box[1], self.box[2], self.box[3])
+        self.rectangle = self.canvas.create_rectangle(self.box[0], self.box[1], self.box[2], self.box[3], outline='#f0d', width=3)
 
     def run(self):
         self.roll_image()

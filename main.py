@@ -70,6 +70,7 @@ if __name__ == "__main__":
 
         elif sys.argv[1] == 'selection':
             select = Selection(sys.argv[2])
+
         else:
             print("Nie poprawny argument wywolania")
 
