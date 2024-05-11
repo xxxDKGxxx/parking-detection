@@ -1,19 +1,21 @@
-from get_frames import get_frames_from_url
+# Nasze skrypty
 from image_processing_main import Normalization
 from image_processing_main import SelectionResize
-import sys
-import cv2 as cv
 from analyzing_parking_slots_main import my_model
-from ultralytics import YOLO
 from visualisation_parking_slots_main import Visualisation
 from crop import ImageCropper
+
+from get_frames import get_frames_from_url
+from ultralytics import YOLO
+import cv2 as cv
+import sys
 import os
 
 IMG_SIZE = 1088
 
 
 class Selection:
-    def __init__(self, link):
+    def __init__(self, link: str) -> None:
         global IMG_SIZE
         self.img_path = link # 'tmp_files/image.jpg'
         #self.img = get_frames_from_url(link, 10, 1)
@@ -24,8 +26,10 @@ class Selection:
         self.img_edit_path = 'tmp_files/' + self.img_path[self.img_path.rfind('/'):self.img_path.rfind('.')] + '_res.jpg'
         if os.path.isdir(self.img_edit_path):
             selection.set_directory(self.img_edit_path)
+
         elif os.path.isfile(self.img_edit_path):
             selection.set_file(self.img_edit_path)
+
         else:
             print(self.img_edit_path + ' is not a file or directory')
             sys.exit()
@@ -50,8 +54,13 @@ class Detection:
         visualisation = Visualisation('tmp_files/frame.jpg')
 
 
-
 if __name__ == "__main__":
+    """
+    Poprawne wywołanie:
+    python3 ./main.py [detection/selection] link
+    detection/selection - dwa mody: wykrywanie lub ustawianie
+    link - link URL do nagrania na żywo
+    """
     try:
         if sys.argv[1] == 'detection':
             try:
@@ -61,8 +70,6 @@ if __name__ == "__main__":
 
         elif sys.argv[1] == 'selection':
             select = Selection(sys.argv[2])
-        else:
-            print("Nie poprawny arugment wywolania")
         else:
             print("Nie poprawny argument wywolania")
 
