@@ -17,9 +17,18 @@ IMG_SIZE = 1088
 class Selection:
     def __init__(self, link: str) -> None:
         global IMG_SIZE
-        self.img_path = link # 'tmp_files/image.jpg'
-        #self.img = get_frames_from_url(link, 10, 1)
-        #cv.imwrite(self.img_path, self.img[0])
+        if os.path.isfile(link):
+            self.img_path = link # 'tmp_files/image.jpg'
+            #self.img = get_frames_from_url(link, 10, 1)
+            #cv.imwrite(self.img_path, self.img[0])
+        else:
+            try:
+                self.img_path = 'tmp_files/image.jpg'
+                self.img = get_frames_from_url(link, 10, 1)
+                cv.imwrite(self.img_path, self.img[0])
+            except:
+                print("Błąd linku: ", link)
+                sys.exit()
         res = SelectionResize(self.img_path, size_of_image=IMG_SIZE)
         res.do()
         selection = ImageCropper()
