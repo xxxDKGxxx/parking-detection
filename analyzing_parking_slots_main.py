@@ -3,6 +3,9 @@ import sys, copy, json
 
 class my_model:
     def __init__(self, path: str, i: int = 1) -> None:
+        """
+        Podaj ścieżkę do pliku
+        """
         # Inicjowanie zmiennych
         self.path_to_files = path
         self.filename = self.path_to_files[self.path_to_files.rfind('/') + 1:self.path_to_files.rfind('.')]
