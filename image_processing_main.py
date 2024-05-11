@@ -8,14 +8,10 @@ import copy
 import errno
 
 class Normalization:
-<<<<<<< HEAD
-    def __init__(self, source_file = 'source-photos/org.jpeg', output = './', size_of_image = 1088):
-=======
     def __init__(self, source_file: str, size_of_image: int = 1080) -> None:
         """
         Podaj ścieżkę do zdjęcia i rozmiar do jakiego ma zostać skonwertowane
         """
->>>>>>> 6211a6ff3bfde042d8b8ee3959741896943ce26f
         self.source_file = source_file
         self.size_of_image = size_of_image
 
@@ -41,11 +37,12 @@ class Normalization:
         index1 = self.source_file[::-1].find('/')
         if index1 == -1:
             index1 = len(self.source_file)
-<<<<<<< HEAD
-
+        # End index
         index2 = self.source_file[::-1].find('.')
-
+        # Save
         plt.image.imsave('tmp_files/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '_edit.jpg', grayscale_equalize_hist, cmap='gray')
+
+
 class SelectionResize:
     def __init__(self, source_file, output = './tmp_files/', size_of_image = 1088):
 
@@ -67,11 +64,3 @@ class SelectionResize:
 
         plt.image.imsave(self.output + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '_res.jpg', self.img)
       
-
-
-=======
-        # End index    
-        index2 = self.source_file[::-1].find('.')
-        # Save
-        plt.image.imsave('tmp_files/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '_edit.jpg', grayscale_equalize_hist, cmap='gray')
->>>>>>> 6211a6ff3bfde042d8b8ee3959741896943ce26f

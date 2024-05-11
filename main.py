@@ -52,24 +52,17 @@ class Detection:
 
 
 if __name__ == "__main__":
-    #try:
-    if sys.argv[1] == 'detection':
-        try:
-            detection = Detection(sys.argv[2])
-        except:
-            print("Nie podano linku lub jest on wadliwy")
+    try:
+        if sys.argv[1] == 'detection':
+            try:
+                detection = Detection(sys.argv[2])
+            except:
+                print("Nie podano linku lub jest on wadliwy")
 
-    elif sys.argv[1] == 'selection':
-        select = Selection(sys.argv[2])
-    else:
-        print("Nie poprawny arugment wywolania")
-
-<<<<<<< HEAD
-    #except:
-        #print("Nie podano arugentu wywoloania")
-        #print("Poprawna skladnia:")
-        #print("./main.py [detection/selection] link")
-=======
+        elif sys.argv[1] == 'selection':
+            select = Selection(sys.argv[2])
+        else:
+            print("Nie poprawny arugment wywolania")
         else:
             print("Nie poprawny argument wywolania")
 
@@ -77,5 +70,4 @@ if __name__ == "__main__":
         print("Nie podano argumentu wywolania")
         print("Poprawna skladnia:")
         print("./main.py [detection/selection] link")
->>>>>>> 6211a6ff3bfde042d8b8ee3959741896943ce26f
         
