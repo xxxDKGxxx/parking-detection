@@ -36,15 +36,18 @@ class Selection:
 
 
 class Detection:
-    def __init__(self, link):
+    def __init__(self, link: str) -> None:
+        """
+        Podaj ścieżkę do zdjęcia, które ma być analizowane
+        """
         #while True:
-            self.frame = get_frames_from_url(link, 10, 1)
-            cv.imwrite('tmp_files/frame.jpg', self.frame[0])
-            normalization = Normalization('tmp_files/frame.jpg')
-            normalization.run()
-            mod = my_model('tmp_files/frame_edit.jpg')
-            mod.run()
-            visualisation = Visualisation('tmp_files/frame.jpg')
+        self.frame = get_frames_from_url(link, 10, 1)
+        cv.imwrite('tmp_files/frame.jpg', self.frame[0])
+        normalization = Normalization('tmp_files/frame.jpg')
+        normalization.run()
+        mod = my_model('tmp_files/frame_edit.jpg')
+        mod.run()
+        visualisation = Visualisation('tmp_files/frame.jpg')
 
 
 
@@ -61,8 +64,18 @@ if __name__ == "__main__":
     else:
         print("Nie poprawny arugment wywolania")
 
+<<<<<<< HEAD
     #except:
         #print("Nie podano arugentu wywoloania")
         #print("Poprawna skladnia:")
         #print("./main.py [detection/selection] link")
+=======
+        else:
+            print("Nie poprawny argument wywolania")
+
+    except:
+        print("Nie podano argumentu wywolania")
+        print("Poprawna skladnia:")
+        print("./main.py [detection/selection] link")
+>>>>>>> 6211a6ff3bfde042d8b8ee3959741896943ce26f
         

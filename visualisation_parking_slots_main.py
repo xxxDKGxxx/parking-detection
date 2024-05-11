@@ -3,9 +3,10 @@ import cv2
 import json
 
 class Visualisation:
-    def __init__(self, path):
+    def __init__(self, path: str) -> None:
         self.path_to_files = path
-                # Czytanie wspolrzenych z pliku
+        
+        # Czytanie współrzędnych z pliku
         try:
             file = open("tmp_files/coords.txt", "r")
         except FileNotFoundError:

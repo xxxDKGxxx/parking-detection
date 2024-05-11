@@ -1,2 +1,2 @@
 Zliczanie: 
-or: 3
+1. Image: frame_edit Number: 9 <type: car> 
