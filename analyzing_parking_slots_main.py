@@ -1,5 +1,6 @@
 from ultralytics import YOLO
 import sys, copy, json
+from numpy import sqrt
 
 class my_model:
     def __init__(self, path: str, i: int = 1) -> None:
@@ -77,46 +78,39 @@ class my_model:
         # czy się przecinają krzyżowo
         # Przechowywanie zajetosci miejsc
         self.empty = {}
+        print("dziala")
         for i in range(len(self.parking_coordinates)):
             self.empty[i] = True
         for i in range(len(self.parking_coordinates)):
             for j in range(len(self.objects_coordinates)):
-                if ((self.objects_coordinates[j]['x1'] >= int(self.parking_coordinates[i]['x1']) and 
-                    self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x2']) and
-                    self.objects_coordinates[j]['y1'] >= int(self.parking_coordinates[i]['y1']) and 
-                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y2'])) 
-                    or
-                    (self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x1']) and 
-                    self.objects_coordinates[j]['x2'] <= int(self.parking_coordinates[i]['x2']) and
-                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y1']) and 
-                    self.objects_coordinates[j]['y2'] <= int(self.parking_coordinates[i]['y2']))
-                    or
-                    (self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x1']) and 
-                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x1']) and
-                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y1']) and 
-                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y1']))
-                    or
-                    (self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x1']) and 
-                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x1']) and
-                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y1']) and 
-                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y1']))
-                    or
-                    (self.objects_coordinates[j]['x1'] <= int(self.parking_coordinates[i]['x1']) and 
-                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x2']) and
-                    self.objects_coordinates[j]['y1'] >= int(self.parking_coordinates[i]['y1']) and 
-                    self.objects_coordinates[j]['y2'] <= int(self.parking_coordinates[i]['y2']))
-                    or
-                    (self.objects_coordinates[j]['x1'] >= int(self.parking_coordinates[i]['x1']) and 
-                    self.objects_coordinates[j]['x2'] >= int(self.parking_coordinates[i]['x2']) and
-                    self.objects_coordinates[j]['y1'] <= int(self.parking_coordinates[i]['y1']) and 
-                    self.objects_coordinates[j]['y2'] >= int(self.parking_coordinates[i]['y2']))
-                    ):
+                # Wyznaczanie środka obiektu i miejsca parkingowego
+                srodek_obiektu_x = 0.5 * (self.objects_coordinates[j]['x2'] + self.objects_coordinates[j]['x1'])  
+                srodek_obiektu_y = 0.5 * (self.objects_coordinates[j]['y2'] + self.objects_coordinates[j]['x2'])
+                srodek_miejsca_x = 0.5 * (self.parking_coordinates[i]['x2'] + self.parking_coordinates[i]['x1'])
+                srodek_miejsca_y = 0.5 * (self.parking_coordinates[i]['y2'] + self.parking_coordinates[i]['y1'])
+                
+                # Wyznaczanie promienia obiektu - połowa długości krótszego boku
+                if (self.objects_coordinates[j]['x2'] - self.objects_coordinates[j]['x1']) < (self.objects_coordinates[j]['y2'] - self.objects_coordinates[j]['y1']):
+                    obiekt_r = 0.5 * (self.objects_coordinates[j]['x2'] - self.objects_coordinates[j]['x1'])
+                else:
+                    obiekt_r = 0.5 * (self.objects_coordinates[j]['y2'] - self.objects_coordinates[j]['y1'])
+                
+                # Wyznaczanie promienia parkingu - połowa długości krótszego boku
+                if (self.parking_coordinates[i]['x2'] - self.parking_coordinates[i]['x1']) < (self.parking_coordinates[i]['y2'] - self.parking_coordinates[i]['y1']):
+                    parking_r = 0.5 * (self.parking_coordinates[i]['x2'] - self.parking_coordinates[i]['x1'])
+                else:
+                    parking_r = 0.5 * (self.parking_coordinates[i]['y2'] - self.parking_coordinates[i]['y1'])
+                
+                odleglosc_srodkow = sqrt((srodek_obiektu_x-srodek_miejsca_x)**2 + (srodek_obiektu_y-srodek_miejsca_y)**2)
+                
+                if (odleglosc_srodkow < (obiekt_r + parking_r)):
                     self.empty[i] = False
                 else:
                     if self.empty[i] == False:
                         pass
                     else:
                         self.empty[i] = True
+        print("dziala")
 
     def __output(self, result, i):
         print("\n\nObrazek", self.i, "podsumowanie")
