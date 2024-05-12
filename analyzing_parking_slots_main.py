@@ -13,7 +13,7 @@ class my_model:
         self.i = i
         # Ładowanie modelu
         # Tutaj biorę gotowy najcięższy model, bo nie zależy nam na czasie aż tak bardzo
-        self.model_path = "yolov8l.pt"
+        self.model_path = "/models/best.pt"
         self.model = YOLO(self.model_path)
 
         # Ścieżka, którą czyta i pewność
