@@ -14,8 +14,9 @@ class YouTube():
         for f in formats:
             if f.get('resolution',None) == '1920x1080':
                 if f.get('acodec', None) == 'none':
-                    url = f.get('url',None)
-                    cap = cv2.VideoCapture(url)
-                    ret, frame = cap.read()           
-                    cv2.imwrite("tmp_files/frame.jpg", frame)
-                    cap.release()
+                    self.url_ready = f.get('url',None)
+    def run(self):
+        cap = cv2.VideoCapture(self.url_ready)
+        ret, frame = cap.read()           
+        cv2.imwrite("tmp_files/frame.jpg", frame)
+        cap.release()

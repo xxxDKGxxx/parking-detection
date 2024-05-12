@@ -28,7 +28,8 @@ class Selection:
             try:
                 self.img_path = 'tmp_files/frame.jpg'
                 if link.find("youtu") > 0:
-                    take_frame = Youtube(link)
+                    take_frame = YouTube(link)
+                    take_frame.run()
                 else:
                     self.img = get_frames_from_url(link, 10, 1)
                     cv.imwrite(self.img_path, self.img[0])
@@ -60,13 +61,18 @@ class Detection:
         Podaj ścieżkę do zdjęcia, które ma być analizowane
         """
         self.i = 0
+        if link.find("youtu") > 0:
+            yt = YouTube(link)
         print("--- Rozpoczeta analiza nagrania ---")
         try:
             while True:
                 self.i += 1
                 print("\n\n---------------------------------------------")
-                self.frame = get_frames_from_url(link, 10, 1)
-                cv.imwrite('tmp_files/frame.jpg', self.frame[0])
+                if link.find("youtu") > 0:
+                    yt.run()
+                else:
+                    self.frame = get_frames_from_url(link, 10, 1)
+                    cv.imwrite('tmp_files/frame.jpg', self.frame[0])
                 print("Klatka", self.i, "zostala porbrana")
                 normalization = Normalization('tmp_files/frame.jpg')
                 normalization.run()
@@ -77,7 +83,7 @@ class Detection:
                 #res = SelectionResize('tmp_files/frame.jpg', size_of_image=IMG_SIZE)
                 #res.do()
 
-                visualisation = Visualisation('tmp_files/frame.jpg', IMG_SIZE, str(self.i))
+                visualisation = Visualisation('tmp_files/frame.jpg', IMG_SIZE, str(self.i % 10))
                 print("\nAnaliza klatki", self.i, "wyeksportowana do 'tmp_files/frame.jpg'")
                 print("---------------------------------------------")
         except:
