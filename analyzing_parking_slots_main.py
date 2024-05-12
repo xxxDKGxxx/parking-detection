@@ -139,8 +139,9 @@ class my_model:
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         print("Wolne miejsca:", self.empty)
-        print("Wspolrzedne: ", self.objects_coordinates)
+        #print("Wspolrzedne: ", self.objects_coordinates)
         result.save(filename=str('tmp_files/' + self.filename  + '_detection' +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
+        # Zapisanie wolnych miejsc do pliku "tmp_files/empty.txt"
         try:
             TABfile = open("tmp_files/empty.txt", 'w')
         except FileNotFoundError:
