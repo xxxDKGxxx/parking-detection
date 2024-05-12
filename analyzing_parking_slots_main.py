@@ -78,14 +78,13 @@ class my_model:
         # czy się przecinają krzyżowo
         # Przechowywanie zajetosci miejsc
         self.empty = {}
-        print("dziala")
         for i in range(len(self.parking_coordinates)):
             self.empty[i] = True
         for i in range(len(self.parking_coordinates)):
             for j in range(len(self.objects_coordinates)):
                 # Wyznaczanie środka obiektu i miejsca parkingowego
                 srodek_obiektu_x = 0.5 * (self.objects_coordinates[j]['x2'] + self.objects_coordinates[j]['x1'])  
-                srodek_obiektu_y = 0.5 * (self.objects_coordinates[j]['y2'] + self.objects_coordinates[j]['x2'])
+                srodek_obiektu_y = 0.5 * (self.objects_coordinates[j]['y2'] + self.objects_coordinates[j]['y1'])
                 srodek_miejsca_x = 0.5 * (self.parking_coordinates[i]['x2'] + self.parking_coordinates[i]['x1'])
                 srodek_miejsca_y = 0.5 * (self.parking_coordinates[i]['y2'] + self.parking_coordinates[i]['y1'])
                 
@@ -110,7 +109,6 @@ class my_model:
                         pass
                     else:
                         self.empty[i] = True
-        print("dziala")
 
     def __output(self, result, i):
         print("\n\nObrazek", self.i, "podsumowanie")
