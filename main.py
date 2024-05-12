@@ -3,6 +3,7 @@ from image_processing_main import Normalization
 from image_processing_main import SelectionResize
 from analyzing_parking_slots_main import my_model
 from visualisation_parking_slots_main import Visualisation
+from youtube_get import YouTube
 from crop import ImageCropper
 
 # Zewnętrzne pliki
