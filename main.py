@@ -62,9 +62,10 @@ class Detection:
         mod = my_model('tmp_files/frame_edit.jpg')
         mod.run()
 
-        #res = SelectionResize('tmp_files/frame.jpg', size_of_image=IMG_SIZE)
-        #res.do()
-        visualisation = Visualisation('tmp_files/frame_edit_detection.jpg')
+        res = SelectionResize('tmp_files/frame.jpg', size_of_image=IMG_SIZE)
+        res.do()
+
+        visualisation = Visualisation('tmp_files/frame_res.jpg')
 
 
 if __name__ == "__main__":
