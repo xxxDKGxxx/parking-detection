@@ -26,9 +26,12 @@ class Selection:
             #cv.imwrite(self.img_path, self.img[0])
         else:
             try:
-                self.img_path = 'tmp_files/image.jpg'
-                self.img = get_frames_from_url(link, 10, 1)
-                cv.imwrite(self.img_path, self.img[0])
+                self.img_path = 'tmp_files/frame.jpg'
+                if link.find("youtu") > 0:
+                    take_frame = Youtube(link)
+                else:
+                    self.img = get_frames_from_url(link, 10, 1)
+                    cv.imwrite(self.img_path, self.img[0])
             except:
                 print("Błąd linku: ", link)
                 sys.exit()
