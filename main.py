@@ -11,6 +11,7 @@ from ultralytics import YOLO
 import cv2 as cv
 import sys
 import os
+import errno
 
 IMG_SIZE = 1088
 
@@ -88,6 +89,24 @@ if __name__ == "__main__":
     detection/selection - dwa mody: wykrywanie lub ustawianie
     link - link URL do nagrania na żywo
     """
+    print("--------------------------------------------------------------------------")
+    print("Tworzenie lokalnych folderow niezbednych do poprawnego dzialania programu:")
+    try:
+        os.mkdir('tmp_files')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+    print("* tmp_files - przygotowany")
+
+    try:
+            os.mkdir('tmp_files/frames')
+    except OSError as exc:
+        if exc.errno != errno.EEXIST:
+            raise
+        pass
+    print("* tmp_files/frames - przygotowany")
+    print("--------------------------------------------------------------------------")
     try:
         if sys.argv[1] == 'detection':
             try:
