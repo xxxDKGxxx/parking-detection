@@ -124,12 +124,14 @@ class ImageCropper:
     def __on_mouse_down(self, event):
         self.box[0], self.box[1] = event.x, event.y
         self.box[2], self.box[3] = event.x, event.y
-        print("top left coordinates: %s/%s" % (event.x, event.y))
+        print("Zaznacznie miejsca parkingowego")
+        print(30*'-')
+        print("Lewy gorny wierzcholek: %s/%s" % (int(event.x * self.scale), int(event.y * self.scale)))
         self.canvas.delete(self.message)
 
     def __on_mouse_release(self, event):
-        print("bottom_right coordinates: %s/%s" % (self.box[2], self.box[3]))
-
+        print("Prawy dolny wierzcholek: %s/%s" % (int(self.box[2] * self.scale), int(self.box[3] * self.scale)))
+        print("* miejsce parkingowe - zaznaczone")
     def __crop_image(self):
         global i
         box = (self.box[0] * self.scale,
@@ -169,7 +171,10 @@ class ImageCropper:
             self.roll_image()
             self.canvas.delete(self.canvas_message)
             self.canvas_message = self.canvas.create_text(10, 10, anchor = tkinter.NW, text = self.message, fill = 'red')
-            print("Zapamietano koordynaty!")
+            print("* miejsce parkingowe - zatwierdzone")
+            print("Koordynaty zapamietane")
+            print(30*'-')
+            print("\n")
         elif event.char == 'q':
             self.root.destroy()
         elif event.char == 's':

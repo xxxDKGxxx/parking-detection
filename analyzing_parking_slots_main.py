@@ -140,6 +140,11 @@ class my_model:
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         print("Wolne miejsca:", self.empty)
+        count = 0
+        for park in self.empty:
+            if self.empty[park] == True:
+                count += 1
+        print("Liczba wolnych miejsc:", count)
         print("-----------------------------")
         #print("Wspolrzedne: ", self.objects_coordinates)
         result.save(filename=str('tmp_files/' + self.filename  + '_detection' +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
