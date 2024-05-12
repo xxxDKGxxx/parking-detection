@@ -16,7 +16,7 @@ class Normalization:
         self.size_of_image = size_of_image
 
     def run(self):
-        """
+        """img_path
         Przeprowadza normalizację zdjęcia podanego jako argument
         przy inicjalizacji obiektu, zapisuje w tmp_files
         """
@@ -33,14 +33,7 @@ class Normalization:
         grayscale_equalize_hist[:, :] = exposure.equalize_hist(grayscale_equalize_hist[:, :], nbins=256)
 
         # Save images
-        # Start index
-        index1 = self.source_file[::-1].find('/')
-        if index1 == -1:
-            index1 = len(self.source_file)
-        # End index
-        index2 = self.source_file[::-1].find('.')
-        # Save
-        plt.image.imsave('tmp_files/' + self.source_file[len(self.source_file)-index1:len(self.source_file)-index2-1] + '_edit.jpg', grayscale_equalize_hist, cmap='gray')
+        plt.image.imsave('tmp_files/frame_edit.jpg', grayscale_equalize_hist, cmap='gray')
 
 
 class SelectionResize:
