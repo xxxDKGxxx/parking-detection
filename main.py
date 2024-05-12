@@ -54,18 +54,31 @@ class Detection:
         """
         Podaj ścieżkę do zdjęcia, które ma być analizowane
         """
-        #while True:
-        self.frame = get_frames_from_url(link, 10, 1)
-        cv.imwrite('tmp_files/frame.jpg', self.frame[0])
-        normalization = Normalization('tmp_files/frame.jpg')
-        normalization.run()
-        mod = my_model('tmp_files/frame_edit.jpg')
-        mod.run()
+        self.i = 0
+        print("--- Rozpoczeta analiza nagrania ---")
+        try:
+            while True:
+                self.i += 1
+                print("\n\n---------------------------------------------")
+                self.frame = get_frames_from_url(link, 10, 1)
+                cv.imwrite('tmp_files/frame.jpg', self.frame[0])
+                print("Klatka", self.i, "zostala porbrana")
+                normalization = Normalization('tmp_files/frame.jpg')
+                normalization.run()
+                print("\nNormalizacja wykonana")
+                mod = my_model('tmp_files/frame_edit.jpg')
+                mod.run()
+                
+                #res = SelectionResize('tmp_files/frame.jpg', size_of_image=IMG_SIZE)
+                #res.do()
 
-        res = SelectionResize('tmp_files/frame.jpg', size_of_image=IMG_SIZE)
-        res.do()
-
-        visualisation = Visualisation('tmp_files/frame_res.jpg')
+                visualisation = Visualisation('tmp_files/frame.jpg', IMG_SIZE, str(self.i))
+                print("\nAnaliza klatki", self.i, "wyeksportowana do 'tmp_files/frame.jpg'")
+                print("---------------------------------------------")
+        except:
+            print("\n\n--------------------------------------")
+            print("Cos poszlo nie tak, analiza zakonczona")
+            print("--------------------------------------")
 
 
 if __name__ == "__main__":

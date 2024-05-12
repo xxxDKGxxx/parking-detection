@@ -134,11 +134,13 @@ class my_model:
                         self.empty[i] = True
 
     def __output(self, result, i):
-        print("\n\nObrazek", self.i, "podsumowanie")
+        # print("\n\nObrazek", self.i, "podsumowanie")
+        print("\n--- Wyniki anazliy modelu ---")
         print("Zliczone obiekty:\n", self.number_of_objects)
         print("Wykrytych obiektow:", self.sum)
         #print("Kordy obiektow na zdjeciu:", self.objects_coordinates)
         print("Wolne miejsca:", self.empty)
+        print("-----------------------------")
         #print("Wspolrzedne: ", self.objects_coordinates)
         result.save(filename=str('tmp_files/' + self.filename  + '_detection' +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
         # Zapisanie wolnych miejsc do pliku "tmp_files/empty.txt"
