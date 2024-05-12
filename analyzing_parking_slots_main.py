@@ -73,40 +73,63 @@ class my_model:
                 self.objects_coordinates.append(copy.deepcopy(coords))
 
     def __collision_detection(self) -> None:
-        # raz czy obiekty w miejscach parkingowych
-        # dwa czy miejsca parkingowe w obiektach 
-        # czy się przecinają krzyżowo
-        # Przechowywanie zajetosci miejsc
+        """
+        Wyznaczanie środków miejsca parkingowe i obiektu, a następnie
+        sprawdzenie czy okręgi o promieniach połowa krótszego boku
+        się przecinają lub zawierają - jeśli tak to miejsce jest zajęte
+        """
+        # Przygotowanie środków i promieni miejsc parkingowych
+        self.parking = list(dict())
+        for i in range(len(self.parking_coordinates)):
+            srodek_miejsca_x = 0.5 * (self.parking_coordinates[i]['x2'] + self.parking_coordinates[i]['x1'])
+            srodek_miejsca_y = 0.5 * (self.parking_coordinates[i]['y2'] + self.parking_coordinates[i]['y1'])
+        
+            # Wyznaczanie promienia parkingu - połowa długości krótszego boku
+            if (self.parking_coordinates[i]['x2'] - self.parking_coordinates[i]['x1']) < (self.parking_coordinates[i]['y2'] - self.parking_coordinates[i]['y1']):
+                parking_r = 0.5 * (self.parking_coordinates[i]['x2'] - self.parking_coordinates[i]['x1'])
+            else: 
+                parking_r = 0.5 * (self.parking_coordinates[i]['y2'] - self.parking_coordinates[i]['y1'])
+            
+            dictionary = {}
+            dictionary['r'] = parking_r
+            dictionary['x'] = srodek_miejsca_x
+            dictionary['y'] = srodek_miejsca_y
+            self.parking.append(copy.deepcopy(dictionary))
+
+        # Przygotowanie środków i promieni samochodów
+        self.objects = list(dict())
+        for j in range(len(self.objects_coordinates)):
+            # Wyznaczanie środka obiektu i miejsca parkingowego
+            srodek_obiektu_x = 0.5 * (self.objects_coordinates[j]['x2'] + self.objects_coordinates[j]['x1'])  
+            srodek_obiektu_y = 0.5 * (self.objects_coordinates[j]['y2'] + self.objects_coordinates[j]['y1'])
+                          
+            # Wyznaczanie promienia obiektu - połowa długości krótszego boku
+            if (self.objects_coordinates[j]['x2'] - self.objects_coordinates[j]['x1']) < (self.objects_coordinates[j]['y2'] - self.objects_coordinates[j]['y1']):
+                obiekt_r = 0.5 * (self.objects_coordinates[j]['x2'] - self.objects_coordinates[j]['x1'])
+            else:
+                obiekt_r = 0.5 * (self.objects_coordinates[j]['y2'] - self.objects_coordinates[j]['y1'])
+            
+            dictionary = {}
+            dictionary['r'] = obiekt_r
+            dictionary['x'] = srodek_obiektu_x
+            dictionary['y'] = srodek_obiektu_y
+            self.objects.append(copy.deepcopy(dictionary))
+
+        # Przygotowanie listy wynikowej - puste/zajęte
         self.empty = {}
         for i in range(len(self.parking_coordinates)):
             self.empty[i] = True
+
+        # Detekcja        
         for i in range(len(self.parking_coordinates)):
             for j in range(len(self.objects_coordinates)):
-                # Wyznaczanie środka obiektu i miejsca parkingowego
-                srodek_obiektu_x = 0.5 * (self.objects_coordinates[j]['x2'] + self.objects_coordinates[j]['x1'])  
-                srodek_obiektu_y = 0.5 * (self.objects_coordinates[j]['y2'] + self.objects_coordinates[j]['y1'])
-                srodek_miejsca_x = 0.5 * (self.parking_coordinates[i]['x2'] + self.parking_coordinates[i]['x1'])
-                srodek_miejsca_y = 0.5 * (self.parking_coordinates[i]['y2'] + self.parking_coordinates[i]['y1'])
-                
-                # Wyznaczanie promienia obiektu - połowa długości krótszego boku
-                if (self.objects_coordinates[j]['x2'] - self.objects_coordinates[j]['x1']) < (self.objects_coordinates[j]['y2'] - self.objects_coordinates[j]['y1']):
-                    obiekt_r = 0.5 * (self.objects_coordinates[j]['x2'] - self.objects_coordinates[j]['x1'])
-                else:
-                    obiekt_r = 0.5 * (self.objects_coordinates[j]['y2'] - self.objects_coordinates[j]['y1'])
-                
-                # Wyznaczanie promienia parkingu - połowa długości krótszego boku
-                if (self.parking_coordinates[i]['x2'] - self.parking_coordinates[i]['x1']) < (self.parking_coordinates[i]['y2'] - self.parking_coordinates[i]['y1']):
-                    parking_r = 0.5 * (self.parking_coordinates[i]['x2'] - self.parking_coordinates[i]['x1'])
-                else:
-                    parking_r = 0.5 * (self.parking_coordinates[i]['y2'] - self.parking_coordinates[i]['y1'])
-                
-                odleglosc_srodkow = sqrt((srodek_obiektu_x-srodek_miejsca_x)**2 + (srodek_obiektu_y-srodek_miejsca_y)**2)
-                
-                if (odleglosc_srodkow < (obiekt_r + parking_r)):
-                    self.empty[i] = False
-                else:
-                    if self.empty[i] == False:
+                if self.empty[i] == False:
                         pass
+                else:     
+                    distance = sqrt((self.objects[j]['x']-self.parking[i]['x'])**2 + (self.objects[j]['y']-self.parking[i]['y'])**2)
+                    
+                    if (distance < (self.objects[j]['r'] + self.parking[i]['r'])):
+                        self.empty[i] = False
                     else:
                         self.empty[i] = True
 
