@@ -2,12 +2,18 @@ from ultralytics import YOLO
 import sys, copy, json
 from numpy import sqrt
 
+
+
+const_num_of_frames = 3
+
 class my_model:
     def __init__(self, path: str, i: int = 1) -> None:
         """
         Podaj ścieżkę do pliku
         """
         # Inicjowanie zmiennych
+        global const_num_of_frames
+        self.n = const_num_of_frames
         self.path_to_files = path
         self.filename = self.path_to_files[self.path_to_files.rfind('/') + 1:self.path_to_files.rfind('.')]
         self.i = i
@@ -53,7 +59,10 @@ class my_model:
         self.sum = 0
         for object in self.number_of_objects:
             self.sum = self.sum + self.number_of_objects[object]
-
+    def get_empty(self):
+        return self.empty
+    def get_parking_coordinates(self):
+        return self.parking_coordinates
     def __get_coords(self) -> None:
         """
         Funkcja zwracająca kordy do objects_coordinates

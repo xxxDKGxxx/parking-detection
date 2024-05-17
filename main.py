@@ -13,6 +13,8 @@ import cv2 as cv
 import sys
 import os
 import errno
+import json
+
 
 IMG_SIZE = 1088
 
@@ -60,7 +62,20 @@ class Detection:
         """
         Podaj ścieżkę do zdjęcia, które ma być analizowane
         """
-        self.i = 0
+        self.n = 3
+        self.i = -1
+
+        # Init empty history
+        self.empty_history = {}
+        try:
+            file = open("tmp_files/coords.txt", "r")
+        except FileNotFoundError:
+            print("Nie istnieje plik z definicją pól parkingowych!")
+            quit()
+        self.parking_coordinates = json.load(file)
+        file.close()
+        for x in self.parking_coordinates:
+            self.empty_history.update({x["id"]: [True for i in range(self.n)]})
         try:
             if os.path.isfile(link):
                 print("--- Rozpoczeta analiza zdjecia ---")
@@ -74,7 +89,7 @@ class Detection:
                 visualisation = Visualisation(link, IMG_SIZE, str(self.i % 10))
                 print("\nAnaliza zdjecia" + " " + link + " " +  "wyeksportowana do 'tmp_files/frame.jpg'")
                 print("---------------------------------------------")
-            
+
             else:
                 if link.find("youtu") > 0:
                     yt = YouTube(link)
@@ -93,6 +108,32 @@ class Detection:
                     print("\nNormalizacja wykonana")
                     mod = my_model('tmp_files/frame_edit.jpg')
                     mod.run()
+                    # Autor: Dominik Zieliński
+                    # Funkcja analizująca n ostanich klatek
+                    empty_current = mod.get_empty()
+                    print(empty_current)
+                    for key in empty_current:
+                        self.empty_history[key].append(empty_current[key])
+                        self.empty_history[key].pop(0)
+                    print(self.empty_history)
+                    try:
+                        TABfile = open("tmp_files/empty.txt", 'w')
+                    except FileNotFoundError:
+                        TABfile = open("tmp_files/empty.txt", 'x')
+                    new_empty = {}
+                    for key in self.empty_history:
+                        logic = self.empty_history[key][self.n-1]
+                        for state in self.empty_history[key]:
+                            if state == logic:
+                                continue
+                            else:
+                                logic = not(logic)
+                                break
+                        new_empty.update({key: logic})
+                    print(new_empty)
+                    json.dump(new_empty, TABfile, indent=2)
+                    TABfile.close()
+
                     visualisation = Visualisation('tmp_files/frame.jpg', IMG_SIZE, str(self.i % 10))
                     print("\nAnaliza klatki", self.i, "wyeksportowana do 'tmp_files/frame.jpg'")
                     print("---------------------------------------------")
