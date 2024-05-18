@@ -158,12 +158,12 @@ class my_model:
         #print("Wspolrzedne: ", self.objects_coordinates)
         result.save(filename=str('tmp_files/' + self.filename  + '_detection' +'.jpg'))  # tutaj należy podać, gdzie mają zostać zapisane pliki
         # Zapisanie wolnych miejsc do pliku "tmp_files/empty.txt"
-        try:
-            TABfile = open("tmp_files/empty.txt", 'w')
-        except FileNotFoundError:
-            TABfile = open("tmp_files/empty.txt", 'x')
-        json.dump(self.empty, TABfile, indent=2)
-        TABfile.close()
+        #try:
+        #    TABfile = open("tmp_files/empty.txt", 'w')
+        #except FileNotFoundError:
+        #    TABfile = open("tmp_files/empty.txt", 'x')
+        #json.dump(self.empty, TABfile, indent=2)
+        #TABfile.close()
     # koniec funkcji pomocniczych
 
     # cała zabawa z obrazkiem w petli for (dla jednego obrazka robi się raz)
