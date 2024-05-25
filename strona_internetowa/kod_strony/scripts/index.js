@@ -4,9 +4,8 @@ import {readData} from "./readData.js"
 
 document.addEventListener('DOMContentLoaded', async () => {
    
-    const url = '../data/is_free.json';
+    const url = './data/is_free.json';
     const parkingData = await readData(url); // wczytuje dane o parkingach
-
     const parkingLot = document.querySelector('.parking-lot'); // pobieram kontener ze zdjeciem parkingu
     parkingLot.style.width = 65 * prop + 'vh'; // ustawiam szerokosc proporcjonalnie do wysokosci, by nie zmieniac proporcji parkingu
 
