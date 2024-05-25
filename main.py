@@ -133,6 +133,12 @@ class Detection:
                     print(new_empty)
                     json.dump(new_empty, TABfile, indent=2)
                     TABfile.close()
+                    # try:
+                    #     TABfile2 = open("strona_internetowa/kod_strony/data/is_free.json", 'w')
+                    # except FileNotFoundError:
+                    #     TABfile2 = open("strona_internetowa/kod_strony/data/is_free.json", 'x')         
+                    # json.dump(new_empty, TABfile2, indent=2)
+                    # TABfile2.close()
 
                     visualisation = Visualisation('tmp_files/frame.jpg', IMG_SIZE, str(self.i % 10))
                     print("\nAnaliza klatki", self.i, "wyeksportowana do 'tmp_files/frame.jpg'")
