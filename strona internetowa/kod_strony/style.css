@@ -1,0 +1,88 @@
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    height: 100vh;
+    background-color: #98deff;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 200px;
+    background-color: #333;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 0%;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar a {
+    color: white;
+    padding: 10px;
+    text-decoration: none;
+    text-align: center;
+    margin: 5% 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.sidebar a:hover {
+    background-color: #575757;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.title {
+    font-size: 24px;
+    height: 5vh;
+    margin-bottom: 0;
+    font-weight: 700;
+}
+
+.counter {
+    font-size: 18px;
+    height: 5vh;
+    margin-bottom: 5vh;
+    font-weight: 700;
+}
+
+
+.parking-lot {
+    overflow: hidden;
+    position: relative;
+}
+
+.parking-lot img {
+width: 100%;
+height: 100%;
+object-fit: contain; 
+}
+
+.parking-space {
+    position: absolute;
+    width: 8.8%;
+    height: 8.8%;
+    border: 2px solid;
+}
+
+.free {
+    border-color: green;
+    background-color: rgba(26, 110, 5, 0.514)
+}
+
+.occupied {
+    border-color: red;
+    background-color: rgba(185, 10, 10, 0.534);
+}
+.large-display {
+    font-size: 48px;
+    display: none;
+}
+
