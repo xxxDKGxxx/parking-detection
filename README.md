@@ -1,172 +1,194 @@
 # 🅿️ Parking Spot Detection & Real-Time Monitoring System
 
-System do automatycznej detekcji wolnych i zajętych miejsc parkingowych w czasie rzeczywistym z wykorzystaniem modeli wizji komputerowej **YOLOv8**, biblioteki **OpenCV** oraz interaktywnego panelu WWW.
+<div align="center">
+
+[![Language: English](https://img.shields.io/badge/Language-English-blue?style=for-the-badge&logo=translate)](README.md)
+[![Język: Polski](https://img.shields.io/badge/Język-Polski-red?style=for-the-badge&logo=translate)](README.pl.md)
+
+![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-00FFFF?style=for-the-badge&logo=yolo&logoColor=black)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
+![Tkinter](https://img.shields.io/badge/GUI-Tkinter-FF6F00?style=for-the-badge)
+![Web Dashboard](https://img.shields.io/badge/Frontend-HTML5_--_JS-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![License](https://img.shields.io/badge/License-GPL_v3-green?style=for-the-badge)
+
+<p align="center">
+  <b>An end-to-end computer vision solution for real-time parking space availability tracking using fine-tuned YOLOv8 models, custom slot coordinate annotation, temporal filtering, and a live web dashboard.</b>
+</p>
+
+</div>
 
 ---
 
-## 🚀 Główne Funkcje
+## 🚀 Features
 
-* **Interaktywne Wyznaczanie Miejsc Parkingowych (GUI):** Wygodny interfejs Tkinter pozwalający użytkownikowi na ręczne zaznaczenie obszarów miejsc parkingowych (z obsługą miejsc zwykłych oraz dla niepełnosprawnych).
-* **Detekcja w Czasie Rzeczywistym:** Analiza zdjęć, nagrań wideo oraz strumieni na żywo (np. transmisji z serwisów YouTube).
-* **Wykrywanie Pojazdów YOLOv8:** Użycie zaawansowanego modelu głębokiego uczenia (`models/model_rap4.pt`) zoptymalizowanego pod kątem rozpoznawania samochodów.
-* **Filtracja Czasowa (Temporal Smoothing):** Analiza historii z ostatnich $N$ klatek eliminująca migotanie stanu miejsca i fałszywe detekcje.
-* **Wizualizacja Na Żywo:** Generowanie obrazów wyjściowych z nałożonymi ramkami (zielone = wolne miejsce, czerwone = zajęte).
-* **Panel WWW (Web Dashboard):** Strona internetowa wyświetlająca aktualny stan wolnych miejsc na podstawie dynamicznie aktualizowanego pliku JSON.
+* **Interactive Slot Annotator (GUI):** Built-in Tkinter interface to draw, adjust, and tag custom parking slot bounding boxes (supports regular and handicapped parking spots).
+* **Real-Time Video & Stream Detection:** Process static images, offline video files, or live streams directly from YouTube links.
+* **YOLOv8 Vehicle Detection:** Leverages deep learning (`models/model_rap4.pt`) optimized for high-precision vehicle localization.
+* **Temporal Smoothing Buffer:** Multi-frame evaluation ($N$-frame history) eliminates flickering state transitions and false positives caused by temporary occlusion.
+* **Live Visual Overlay:** Renders color-coded bounding boxes on output frames (🟢 Green = Free spot, 🔴 Red = Occupied spot).
+* **Web Dashboard:** Clean web frontend displaying real-time parking occupancy synchronized via dynamic JSON output.
 
 ---
 
-## 🏗️ Architektura Systemu
+## 🏗️ System Architecture
 
-System składa się z dwóch głównych faz działania: **Konfiguracji (Selection)** oraz **Detekcji (Detection)**.
+The pipeline consists of two primary operational modes: **Selection Mode (Annotation)** and **Detection Mode (Inference)**.
 
-### 1. Faza Konfiguracji Miejsc (Selection)
+### 1. Slot Selection & Annotation Flow
 
 ```mermaid
 flowchart TD
-    A[Uruchomienie main.py selection URL/Plik] --> B[Pobranie / Przeskalowanie Klatki]
-    B --> C[Otwarcie Interfejsu GUI Tkinter]
-    C --> D[Użytkownik Zaznacza Prostokąty Miejsc]
-    D --> E[Zapis Koordynatów do coords.txt]
+    A[Run main.py selection URL/File] --> B[Fetch Frame & Resize]
+    B --> C[Launch Tkinter Annotation GUI]
+    C --> D[User Draws Parking Slot Rectangles]
+    D --> E[Export Slot Coordinates to coords.txt]
 ```
 
-### 2. Faza Detekcji i Monitorowania (Detection)
+### 2. Live Detection & Monitoring Flow
 
 ```mermaid
 flowchart TD
-    A[Uruchomienie main.py detection URL/Plik] --> B[Wczytanie coords.txt & Modelu YOLOv8]
-    B --> C[Pobranie Klatki Wideo / YouTube]
-    C --> D[Normalizacja i Resizing Obrazu]
-    D --> E[Inferencja Modelu YOLOv8]
-    E --> F[Wyznaczenie Nakładania Pojazdów na Miejsca]
-    F --> G[Buforowanie Czasowe - N ostatnich klatek]
-    G --> H[Zapis Stanu Miejsc do is_free.json]
-    G --> I[Wygenerowanie Obrazu z Nałożoną Wizualizacją]
-    H --> J[Aktualizacja Panelu WWW]
+    A[Run main.py detection URL/File] --> B[Load coords.txt & YOLOv8 Model]
+    B --> C[Fetch Video / YouTube Frame Stream]
+    C --> D[Image Normalization & Resizing]
+    D --> E[YOLOv8 Model Inference]
+    E --> F[Overlap / IoU Calculation per Slot]
+    F --> G[Temporal Buffer - N-frame History]
+    G --> H[Update is_free.json State]
+    G --> I[Render Annotated Image Frame]
+    H --> J[Live Web Dashboard Refresh]
 ```
 
 ---
 
-## 📁 Struktura Projektu
+## 📁 Repository Structure
 
 ```text
 parking_detection/
-├── main.py                             # Główny skrypt uruchomieniowy (tryby detection / selection)
-├── crop.py                             # Interaktywny moduł GUI (Tkinter) do zaznaczania miejsc
-├── analyzing_parking_slots_main.py     # Klasa detekcji YOLO i obliczania zajętości miejsc
-├── image_processing_main.py            # Moduł normalizacji i przygotowania obrazów
-├── visualisation_parking_slots_main.py # Rysowanie ramek i informacji o miejscach na obrazie
-├── get_frames.py                       # Pobieranie klatek ze strumieni i nagrań
-├── youtube_get.py                      # Pobieranie klatek z transmisji YouTube
-├── resizing.py                         # Skalowanie obrazów wejściowych
-├── histogram_drawing.py                # Narzędzia pomocnicze analizy histogramu
-├── train_model.py                      # Skrypt do trenowania własnego modelu YOLOv8
-├── coords.txt                          # Plik ze współrzędnymi wyznaczonych miejsc (JSON)
-├── models/                             # Katalog z plikami modeli (.pt)
-│   └── model_rap4.pt                   # Wytrenowany model YOLOv8
-├── strona_internetowa/                 # Kod źródłowy panelu WWW
+├── main.py                             # Main CLI entry point (supports 'selection' and 'detection')
+├── crop.py                             # Interactive Tkinter GUI for parking slot annotation
+├── analyzing_parking_slots_main.py     # Core YOLO detection & slot occupancy calculation engine
+├── image_processing_main.py            # Image normalization & preprocessing utilities
+├── visualisation_parking_slots_main.py # Frame visualizer drawing color-coded slot overlays
+├── get_frames.py                       # Frame grabber for local videos and image URLs
+├── youtube_get.py                      # Frame extractor for live YouTube video streams
+├── resizing.py                         # Frame scaling & ratio helper scripts
+├── histogram_drawing.py                # Image analysis & histogram tools
+├── train_model.py                      # Custom YOLOv8 model training script
+├── coords.txt                          # Generated JSON file storing parking slot coordinates
+├── models/                             # Model weights directory (.pt files)
+│   └── model_rap4.pt                   # Pre-trained fine-tuned YOLOv8 weights
+├── strona_internetowa/                 # Web application root
 │   └── kod_strony/
-│       ├── main.html                   # Główny widok dashboardu
-│       ├── style.css                   # Style interfejsu
+│       ├── main.html                   # Interactive web dashboard interface
+│       ├── style.css                   # Dashboard styling stylesheet
 │       └── data/
-│           └── is_free.json            # Dynamiczny plik ze stanem miejsc (true/false)
-└── tmp_files/                          # Pliki tymczasowe generowane podczas pracy
+│           └── is_free.json            # Real-time parking slot occupancy status JSON
+└── tmp_files/                          # Runtime temporary folder for frames and logs
 ```
 
 ---
 
-## 💻 Wymagania i Instalacja
+## 💻 Requirements & Installation
 
-### 1. Wymagania Systemowe
-* Python 3.8 lub nowszy
-* System operacyjny Linux / macOS / Windows
-* Biblioteka Tkinter (do obsługi interfejsu graficznego zaznaczania miejsc)
+### 1. Prerequisites
+* Python 3.8+
+* Linux / macOS / Windows
+* Tkinter support (required for the slot selection GUI)
 
-### 2. Instalacja Zależności
-
-Zaleca się użycie wirtualnego środowiska Python:
+### 2. Quick Setup
 
 ```bash
-# Klonowanie repozytorium
+# Clone the repository
 git clone https://github.com/Matuker/parking_detection.git
 cd parking_detection
 
-# (Opcjonalnie) Tworzenie i aktywacja virtualenv
+# (Optional) Create & activate a virtual environment
 python3 -m venv venv
-source venv/bin/activate  # Dla Linux/macOS
-# venv\Scripts\activate   # Dla Windows
+source venv/bin/activate  # On Linux/macOS
+# venv\Scripts\activate   # On Windows
 
-# Instalacja pakietów Python
+# Install required Python packages
 pip install ultralytics opencv-python pillow yt-dlp numpy
 ```
 
-*(W systemie Ubuntu/Debian może być wymagana instalacja pakietu `python3-tk`: `sudo apt install python3-tk`)*
+*(Note for Ubuntu/Debian users: Install `python3-tk` if Tkinter is missing: `sudo apt install python3-tk`)*
 
 ---
 
-## 📖 Instrukcja Użycia
+## 📖 Usage Guide
 
-Program uruchamiany jest z poziomu wiersza poleceń poprzez plik [`main.py`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/main.py).
+Execution is handled via [`main.py`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/main.py) with two main subcommands.
 
-### Krok 1: Wyznaczanie Miejsc Parkingowych (`selection`)
+### Step 1: Parking Slot Selection (`selection`)
 
-Przed uruchomieniem detekcji należy zdefiniować punkty parkingowe na wybranej klatce obrazu lub strumieniu wideo.
+Before running detection, define the parking slot coordinates on a representative frame or live stream.
 
 ```bash
-python3 main.py selection <sciezka_do_obrazu_lub_link_yt>
+python3 main.py selection <image_path_or_youtube_url>
 ```
 
-**Przykłady:**
+**Examples:**
 ```bash
 python3 main.py selection source-photos/parking.jpg
 python3 main.py selection https://www.youtube.com/watch?v=EXAMPLE_ID
 ```
 
-#### Skróty klawiszowe w trybie Selection:
-* **Przeciągnięcie Lewym Przyciskiem Myszy:** Zaznaczenie obszaru miejsca parkingowego.
-* **Strzałki (`Góra` / `Dół` / `Lewo` / `Prawo`):** Precyzyjne przesuwanie zaznaczonego ramką obszaru.
-* **Spacja (`Space`):** Zatwierdzenie i dodanie zaznaczonego miejsca do listy.
-* **`n`:** Przełączenie statusu miejsca (zwykłe miejsce ↔ miejsce dla niepełnosprawnych).
-* **`s`:** Zapisanie wszystkich koordynatów do pliku `tmp_files/coords.txt`.
-* **`q`:** Wyjście z programu selection.
+#### GUI Hotkeys in Selection Mode:
+| Key / Input | Action |
+| :--- | :--- |
+| **Left Click + Drag** | Draw a rectangle box over a parking slot |
+| **Arrow Keys (`Up` / `Down` / `Left` / `Right`)** | Fine-tune & nudge the selected bounding box position |
+| **Spacebar (`Space`)** | Confirm and register current slot |
+| **`n` Key** | Toggle spot status (Regular Slot ↔ Handicapped Spot) |
+| **`s` Key** | Save all defined coordinates to `tmp_files/coords.txt` |
+| **`q` Key** | Exit selection mode |
 
 ---
 
-### Krok 2: Uruchomienie Detekcji Miejsc (`detection`)
+### Step 2: Real-Time Detection (`detection`)
 
-Po utworzeniu pliku `tmp_files/coords.txt` można uruchomić automatyczną detekcję w czasie rzeczywistym.
+Once `tmp_files/coords.txt` is generated, launch the real-time detection pipeline:
 
 ```bash
-python3 main.py detection <sciezka_do_obrazu_lub_link_yt>
+python3 main.py detection <image_path_or_youtube_url>
 ```
 
-**Przykłady:**
+**Examples:**
 ```bash
 python3 main.py detection source-photos/parking.jpg
 python3 main.py detection https://www.youtube.com/watch?v=EXAMPLE_ID
 ```
 
-Podczas działania programu:
-1. Wyniki analizy klatek są zapisywane i podglądowe pliki trafiają do `tmp_files/frame.jpg`.
-2. Aktualny stan zajętości miejsc jest eksportowany do `strona_internetowa/kod_strony/data/is_free.json`.
+During execution:
+1. Annotated frames are generated and saved to `tmp_files/frame.jpg`.
+2. Parking slot states are exported live to `strona_internetowa/kod_strony/data/is_free.json`.
 
 ---
 
-## 🌐 Panel WWW Dashboard
+## 🌐 Web Dashboard
 
-W folderze `strona_internetowa/kod_strony/` znajduje się panel wizualizacyjny.
+The repository includes a web frontend located at `strona_internetowa/kod_strony/`.
 
-1. Otwórz plik [`main.html`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/strona_internetowa/kod_strony/main.html) w dowolnej przeglądarce internetowej.
-2. Panel automatycznie odczytuje dane z pliku `data/is_free.json` i prezentuje aktualne dane dotyczące wolnych i zajętych miejsc parkingowych.
+1. Open [`main.html`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/strona_internetowa/kod_strony/main.html) in any modern browser.
+2. The page dynamically polls `data/is_free.json` to present a live visual indicator of free versus occupied spots.
 
 ---
 
-## 🧠 Trening Modelu YOLOv8
+## 🧠 Custom Model Training
 
-Jeśli chcesz przeszkolić własny model na nowym zbiorze danych parkingowych:
+To train YOLOv8 on your own custom dataset:
 
-1. Przygotuj zbiór danych w formacie YOLO.
-2. Uruchom skrypt treningowy:
+1. Prepare your dataset in standard YOLO format.
+2. Run the training script:
    ```bash
    python3 train_model.py
    ```
-3. Zapisany plik wag `.pt` umieść w katalogu `models/`.
+3. Move the output weights `.pt` into the `models/` directory.
+
+---
+
+## 📄 License
+
+Distributed under the GPL License. See standard GPL guidelines for details.
