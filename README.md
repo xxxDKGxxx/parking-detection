@@ -56,12 +56,14 @@ The platform consists of three primary components:
 ### Quick Start
 
 1. **Clone the repository**:
+
    ```bash
    git clone https://github.com/Matuker/parking_detection.git
    cd parking_detection
    ```
 
 2. **Create and activate a virtual environment** *(optional but recommended)*:
+
    ```bash
    python3 -m venv venv
    source venv/bin/activate  # On Linux/macOS
@@ -69,23 +71,27 @@ The platform consists of three primary components:
    ```
 
 3. **Install dependencies**:
+
    ```bash
    pip install ultralytics opencv-python pillow yt-dlp numpy
    ```
 
 4. **Define Parking Slots (Selection Mode)**:
    Run the interactive selection tool to define parking slot coordinates:
+
    ```bash
    python3 main.py selection source-photos/parking.jpg
    ```
-   * **Left-click + Drag**: Draw a parking slot.
-   * **Arrow Keys**: Adjust bounding box position.
-   * **Spacebar**: Save current slot.
-   * **`n`**: Toggle regular ↔ handicapped spot tag.
-   * **`s`**: Export all coordinates to `tmp_files/coords.txt`.
-   * **`q`**: Quit GUI.
+
+   - **Left-click + Drag**: Draw a parking slot.
+   - **Arrow Keys**: Adjust bounding box position.
+   - **Spacebar**: Save current slot.
+   - **`n`**: Toggle regular ↔ handicapped spot tag.
+   - **`s`**: Export all coordinates to `tmp_files/coords.txt`.
+   - **`q`**: Quit GUI.
 
 5. **Run Real-Time Detection**:
+
    ```bash
    python3 main.py detection source-photos/parking.jpg
    ```
@@ -96,6 +102,8 @@ The platform consists of three primary components:
 ## Authors
 
 - [Matuker](https://github.com/Matuker)
+- [xxxDKGxxx](https://github.com/xxxDKGxxx)
+- [sreberek](https://github.com/sreberek)
 
 ## License
 
