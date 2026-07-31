@@ -103,7 +103,7 @@ The platform consists of three primary components:
 
 - [Matuker](https://github.com/Matuker)
 - [xxxDKGxxx](https://github.com/xxxDKGxxx)
-- [sreberek](https://github.com/sreberek)
+- [sreberek](https://github.com/srebrek)
 
 ## License
 
