@@ -1,45 +1,172 @@
-# dokumentacja
+# 🅿️ Parking Spot Detection & Real-Time Monitoring System
 
-*To read documentation please press: 
-**ctr + k and then v** (if u are programming in vscode)
-to entry markdown preview mode*
+System do automatycznej detekcji wolnych i zajętych miejsc parkingowych w czasie rzeczywistym z wykorzystaniem modeli wizji komputerowej **YOLOv8**, biblioteki **OpenCV** oraz interaktywnego panelu WWW.
 
-# jak używać githuba
-* create minitutorial, please
-* important commend: git push -u orgin main *(git push REMOTE-NAME BRANCH-NAME)
-* to synch: *(git pull REMOTE-NAME)*
-# how to use our program
-## instalacja
-1. sudo apt install python
-2. sudo apt install pip
-3. sudo pip install ultralytics
-4. cd to your directiory
-5. git clone https://github.com/Matuker/parking_detection.git
-6. cd parking_detection
-7. /bin/python3 ./program.py jako_parametr_wywołania_podaj_ścieżkę_do_pliku *(downloading model)*
-8. program is ready to use
+---
 
-## podstawy w kodzie
-* jak chcesz zmienić to co ma liczyć to w metodzie init jest lista i wystarczy dopisać nazwę jedną z wypisanych poniżej w sekcji **model**
+## 🚀 Główne Funkcje
 
+* **Interaktywne Wyznaczanie Miejsc Parkingowych (GUI):** Wygodny interfejs Tkinter pozwalający użytkownikowi na ręczne zaznaczenie obszarów miejsc parkingowych (z obsługą miejsc zwykłych oraz dla niepełnosprawnych).
+* **Detekcja w Czasie Rzeczywistym:** Analiza zdjęć, nagrań wideo oraz strumieni na żywo (np. transmisji z serwisów YouTube).
+* **Wykrywanie Pojazdów YOLOv8:** Użycie zaawansowanego modelu głębokiego uczenia (`models/model_rap4.pt`) zoptymalizowanego pod kątem rozpoznawania samochodów.
+* **Filtracja Czasowa (Temporal Smoothing):** Analiza historii z ostatnich $N$ klatek eliminująca migotanie stanu miejsca i fałszywe detekcje.
+* **Wizualizacja Na Żywo:** Generowanie obrazów wyjściowych z nałożonymi ramkami (zielone = wolne miejsce, czerwone = zajęte).
+* **Panel WWW (Web Dashboard):** Strona internetowa wyświetlająca aktualny stan wolnych miejsc na podstawie dynamicznie aktualizowanego pliku JSON.
 
-# Architektura Programu
+---
+
+## 🏗️ Architektura Systemu
+
+System składa się z dwóch głównych faz działania: **Konfiguracji (Selection)** oraz **Detekcji (Detection)**.
+
+### 1. Faza Konfiguracji Miejsc (Selection)
+
 ```mermaid
-flowchart
-Start1(Pierwsze uruchomienie) --> GUI[GUI - zaznaczanie\nmiejsc parkingowych]
-GUI --> Dane[Utowrzenie pliku txt ze współrzędnymi]
-Start2(Kolejne uruchomienia) --> |Czyta frame'a\nCzyta współrzędne| Sample[Tworzenie wycinków]
-Sample --> Analiza[Analiza samochód czy nie]
-Analiza --> Output[Pokazuje gdzie\nsą wolne miejsca]
-
+flowchart TD
+    A[Uruchomienie main.py selection URL/Plik] --> B[Pobranie / Przeskalowanie Klatki]
+    B --> C[Otwarcie Interfejsu GUI Tkinter]
+    C --> D[Użytkownik Zaznacza Prostokąty Miejsc]
+    D --> E[Zapis Koordynatów do coords.txt]
 ```
 
-# Model
-Can track:
+### 2. Faza Detekcji i Monitorowania (Detection)
 
-0: 'person', 1: 'bicycle', 2: 'car', 3: 'motorcycle', 4: 'airplane', 5: 'bus', 6: 'train', 7: 'truck', 8: 'boat', 9: 'traffic light', 10: 'fire hydrant', 11: 'stop sign', 12: 'parking meter', 13: 'bench', 14: 'bird', 15: 'cat', 16: 'dog', 17: 'horse', 18: 'sheep', 19: 'cow', 20: 'elephant', 21: 'bear', 22: 'zebra', 23: 'giraffe', 24: 'backpack', 25: 'umbrella', 26: 'handbag', 27: 'tie', 28: 'suitcase', 29: 'frisbee', 30: 'skis', 31: 'snowboard', 32: 'sports ball', 33: 'kite', 34: 'baseball bat', 35: 'baseball glove', 36: 'skateboard', 37: 'surfboard', 38: 'tennis racket', 39: 'bottle', 40: 'wine glass', 41: 'cup', 42: 'fork', 43: 'knife', 44: 'spoon', 45: 'bowl', 46: 'banana', 47: 'apple', 48: 'sandwich', 49: 'orange', 50: 'broccoli', 51: 'carrot', 52: 'hot dog', 53: 'pizza', 54: 'donut', 55: 'cake', 56: 'chair', 57: 'couch', 58: 'potted plant', 59: 'bed', 60: 'dining table', 61: 'toilet', 62: 'tv', 63: 'laptop', 64: 'mouse', 65: 'remote', 66: 'keyboard', 67: 'cell phone', 68: 'microwave', 69: 'oven', 70: 'toaster', 71: 'sink', 72: 'refrigerator', 73: 'book', 74: 'clock', 75: 'vase', 76: 'scissors', 77: 'teddy bear', 78: 'hair drier', 79: 'toothbrush'
+```mermaid
+flowchart TD
+    A[Uruchomienie main.py detection URL/Plik] --> B[Wczytanie coords.txt & Modelu YOLOv8]
+    B --> C[Pobranie Klatki Wideo / YouTube]
+    C --> D[Normalizacja i Resizing Obrazu]
+    D --> E[Inferencja Modelu YOLOv8]
+    E --> F[Wyznaczenie Nakładania Pojazdów na Miejsca]
+    F --> G[Buforowanie Czasowe - N ostatnich klatek]
+    G --> H[Zapis Stanu Miejsc do is_free.json]
+    G --> I[Wygenerowanie Obrazu z Nałożoną Wizualizacją]
+    H --> J[Aktualizacja Panelu WWW]
+```
 
-# Obsługa programu
-* Połącz się lokalnie
-* spacja, s, q
-* składnia
+---
+
+## 📁 Struktura Projektu
+
+```text
+parking_detection/
+├── main.py                             # Główny skrypt uruchomieniowy (tryby detection / selection)
+├── crop.py                             # Interaktywny moduł GUI (Tkinter) do zaznaczania miejsc
+├── analyzing_parking_slots_main.py     # Klasa detekcji YOLO i obliczania zajętości miejsc
+├── image_processing_main.py            # Moduł normalizacji i przygotowania obrazów
+├── visualisation_parking_slots_main.py # Rysowanie ramek i informacji o miejscach na obrazie
+├── get_frames.py                       # Pobieranie klatek ze strumieni i nagrań
+├── youtube_get.py                      # Pobieranie klatek z transmisji YouTube
+├── resizing.py                         # Skalowanie obrazów wejściowych
+├── histogram_drawing.py                # Narzędzia pomocnicze analizy histogramu
+├── train_model.py                      # Skrypt do trenowania własnego modelu YOLOv8
+├── coords.txt                          # Plik ze współrzędnymi wyznaczonych miejsc (JSON)
+├── models/                             # Katalog z plikami modeli (.pt)
+│   └── model_rap4.pt                   # Wytrenowany model YOLOv8
+├── strona_internetowa/                 # Kod źródłowy panelu WWW
+│   └── kod_strony/
+│       ├── main.html                   # Główny widok dashboardu
+│       ├── style.css                   # Style interfejsu
+│       └── data/
+│           └── is_free.json            # Dynamiczny plik ze stanem miejsc (true/false)
+└── tmp_files/                          # Pliki tymczasowe generowane podczas pracy
+```
+
+---
+
+## 💻 Wymagania i Instalacja
+
+### 1. Wymagania Systemowe
+* Python 3.8 lub nowszy
+* System operacyjny Linux / macOS / Windows
+* Biblioteka Tkinter (do obsługi interfejsu graficznego zaznaczania miejsc)
+
+### 2. Instalacja Zależności
+
+Zaleca się użycie wirtualnego środowiska Python:
+
+```bash
+# Klonowanie repozytorium
+git clone https://github.com/Matuker/parking_detection.git
+cd parking_detection
+
+# (Opcjonalnie) Tworzenie i aktywacja virtualenv
+python3 -m venv venv
+source venv/bin/activate  # Dla Linux/macOS
+# venv\Scripts\activate   # Dla Windows
+
+# Instalacja pakietów Python
+pip install ultralytics opencv-python pillow yt-dlp numpy
+```
+
+*(W systemie Ubuntu/Debian może być wymagana instalacja pakietu `python3-tk`: `sudo apt install python3-tk`)*
+
+---
+
+## 📖 Instrukcja Użycia
+
+Program uruchamiany jest z poziomu wiersza poleceń poprzez plik [`main.py`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/main.py).
+
+### Krok 1: Wyznaczanie Miejsc Parkingowych (`selection`)
+
+Przed uruchomieniem detekcji należy zdefiniować punkty parkingowe na wybranej klatce obrazu lub strumieniu wideo.
+
+```bash
+python3 main.py selection <sciezka_do_obrazu_lub_link_yt>
+```
+
+**Przykłady:**
+```bash
+python3 main.py selection source-photos/parking.jpg
+python3 main.py selection https://www.youtube.com/watch?v=EXAMPLE_ID
+```
+
+#### Skróty klawiszowe w trybie Selection:
+* **Przeciągnięcie Lewym Przyciskiem Myszy:** Zaznaczenie obszaru miejsca parkingowego.
+* **Strzałki (`Góra` / `Dół` / `Lewo` / `Prawo`):** Precyzyjne przesuwanie zaznaczonego ramką obszaru.
+* **Spacja (`Space`):** Zatwierdzenie i dodanie zaznaczonego miejsca do listy.
+* **`n`:** Przełączenie statusu miejsca (zwykłe miejsce ↔ miejsce dla niepełnosprawnych).
+* **`s`:** Zapisanie wszystkich koordynatów do pliku `tmp_files/coords.txt`.
+* **`q`:** Wyjście z programu selection.
+
+---
+
+### Krok 2: Uruchomienie Detekcji Miejsc (`detection`)
+
+Po utworzeniu pliku `tmp_files/coords.txt` można uruchomić automatyczną detekcję w czasie rzeczywistym.
+
+```bash
+python3 main.py detection <sciezka_do_obrazu_lub_link_yt>
+```
+
+**Przykłady:**
+```bash
+python3 main.py detection source-photos/parking.jpg
+python3 main.py detection https://www.youtube.com/watch?v=EXAMPLE_ID
+```
+
+Podczas działania programu:
+1. Wyniki analizy klatek są zapisywane i podglądowe pliki trafiają do `tmp_files/frame.jpg`.
+2. Aktualny stan zajętości miejsc jest eksportowany do `strona_internetowa/kod_strony/data/is_free.json`.
+
+---
+
+## 🌐 Panel WWW Dashboard
+
+W folderze `strona_internetowa/kod_strony/` znajduje się panel wizualizacyjny.
+
+1. Otwórz plik [`main.html`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/strona_internetowa/kod_strony/main.html) w dowolnej przeglądarce internetowej.
+2. Panel automatycznie odczytuje dane z pliku `data/is_free.json` i prezentuje aktualne dane dotyczące wolnych i zajętych miejsc parkingowych.
+
+---
+
+## 🧠 Trening Modelu YOLOv8
+
+Jeśli chcesz przeszkolić własny model na nowym zbiorze danych parkingowych:
+
+1. Przygotuj zbiór danych w formacie YOLO.
+2. Uruchom skrypt treningowy:
+   ```bash
+   python3 train_model.py
+   ```
+3. Zapisany plik wag `.pt` umieść w katalogu `models/`.
