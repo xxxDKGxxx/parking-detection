@@ -1,4 +1,4 @@
-# 🅿️ Parking Spot Detection & Real-Time Monitoring System
+# Parking Spot Detection System
 
 <div align="center">
 
@@ -12,183 +12,91 @@
 ![Web Dashboard](https://img.shields.io/badge/Frontend-HTML5_--_JS-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![License](https://img.shields.io/badge/License-GPL_v3-green?style=for-the-badge)
 
-<p align="center">
-  <b>An end-to-end computer vision solution for real-time parking space availability tracking using fine-tuned YOLOv8 models, custom slot coordinate annotation, temporal filtering, and a live web dashboard.</b>
-</p>
-
 </div>
 
 ---
 
-## 🚀 Features
+**Parking Spot Detection System** is an end-to-end computer vision and real-time monitoring platform designed to automate parking space availability tracking. The project integrates custom ROI slot annotation, fine-tuned YOLOv8 deep learning models, multi-frame temporal smoothing, and a dynamic web dashboard.
 
-* **Interactive Slot Annotator (GUI):** Built-in Tkinter interface to draw, adjust, and tag custom parking slot bounding boxes (supports regular and handicapped parking spots).
-* **Real-Time Video & Stream Detection:** Process static images, offline video files, or live streams directly from YouTube links.
-* **YOLOv8 Vehicle Detection:** Leverages deep learning (`models/model_rap4.pt`) optimized for high-precision vehicle localization.
-* **Temporal Smoothing Buffer:** Multi-frame evaluation ($N$-frame history) eliminates flickering state transitions and false positives caused by temporary occlusion.
-* **Live Visual Overlay:** Renders color-coded bounding boxes on output frames (🟢 Green = Free spot, 🔴 Red = Occupied spot).
-* **Web Dashboard:** Clean web frontend displaying real-time parking occupancy synchronized via dynamic JSON output.
+This project was developed to provide an accessible, high-precision solution for smart parking management across static images, video files, and live YouTube streams.
 
----
+## Core Features
 
-## 🏗️ System Architecture
+- **Interactive Slot Annotator**: Built-in Tkinter GUI for drawing and adjusting custom parking slot boundaries, supporting both regular and handicapped parking spots.
+- **Multi-Source Detection**: Real-time processing for static images, local video recordings, and live video streams directly from YouTube URLs.
+- **YOLOv8 Vehicle Localization**: Utilizes custom fine-tuned weights (`models/model_rap4.pt`) to detect vehicles with high confidence.
+- **Temporal Smoothing Buffer**: Multi-frame evaluation ($N$-frame history) that eliminates flickering state transitions and false positives caused by temporary occlusions.
+- **Real-Time Visual Overlay**: Generates output frames with color-coded bounding boxes (Green = Free spot, Red = Occupied spot).
+- **Web Dashboard Integration**: Lightweight web interface that synchronizes parking slot availability via dynamic JSON state updates (`is_free.json`).
 
-The pipeline consists of two primary operational modes: **Selection Mode (Annotation)** and **Detection Mode (Inference)**.
+## System Architecture
 
-### 1. Slot Selection & Annotation Flow
+The platform consists of three primary components:
 
-```mermaid
-flowchart TD
-    A[Run main.py selection URL/File] --> B[Fetch Frame & Resize]
-    B --> C[Launch Tkinter Annotation GUI]
-    C --> D[User Draws Parking Slot Rectangles]
-    D --> E[Export Slot Coordinates to coords.txt]
-```
+1. **Slot Selection GUI (`crop.py`)**: An interactive Tkinter annotation tool where users define parking space bounding boxes saved directly into `coords.txt`.
+2. **Inference & Processing Engine (`main.py` & `analyzing_parking_slots_main.py`)**: Responsible for frame ingestion, image normalization, YOLOv8 object detection, IoU slot occupancy math, and temporal buffer evaluation.
+3. **Web Frontend (`strona_internetowa/`)**: A responsive web interface that dynamically fetches `is_free.json` to present live parking occupancy statistics.
 
-### 2. Live Detection & Monitoring Flow
+## Tech Stack
 
-```mermaid
-flowchart TD
-    A[Run main.py detection URL/File] --> B[Load coords.txt & YOLOv8 Model]
-    B --> C[Fetch Video / YouTube Frame Stream]
-    C --> D[Image Normalization & Resizing]
-    D --> E[YOLOv8 Model Inference]
-    E --> F[Overlap / IoU Calculation per Slot]
-    F --> G[Temporal Buffer - N-frame History]
-    G --> H[Update is_free.json State]
-    G --> I[Render Annotated Image Frame]
-    H --> J[Live Web Dashboard Refresh]
-```
+- **Computer Vision & AI**: Python 3.8+, YOLOv8 (Ultralytics), OpenCV, NumPy
+- **GUI & Annotation**: Tkinter, PIL (Pillow)
+- **Stream Processing**: yt-dlp, OpenCV VideoCapture
+- **Frontend & Web**: HTML5, CSS3, JavaScript (Fetch API, JSON)
+- **Model Weights**: PyTorch (`.pt`)
 
----
+## Getting Started
 
-## 📁 Repository Structure
+### Prerequisites
 
-```text
-parking_detection/
-├── main.py                             # Main CLI entry point (supports 'selection' and 'detection')
-├── crop.py                             # Interactive Tkinter GUI for parking slot annotation
-├── analyzing_parking_slots_main.py     # Core YOLO detection & slot occupancy calculation engine
-├── image_processing_main.py            # Image normalization & preprocessing utilities
-├── visualisation_parking_slots_main.py # Frame visualizer drawing color-coded slot overlays
-├── get_frames.py                       # Frame grabber for local videos and image URLs
-├── youtube_get.py                      # Frame extractor for live YouTube video streams
-├── resizing.py                         # Frame scaling & ratio helper scripts
-├── histogram_drawing.py                # Image analysis & histogram tools
-├── train_model.py                      # Custom YOLOv8 model training script
-├── coords.txt                          # Generated JSON file storing parking slot coordinates
-├── models/                             # Model weights directory (.pt files)
-│   └── model_rap4.pt                   # Pre-trained fine-tuned YOLOv8 weights
-├── strona_internetowa/                 # Web application root
-│   └── kod_strony/
-│       ├── main.html                   # Interactive web dashboard interface
-│       ├── style.css                   # Dashboard styling stylesheet
-│       └── data/
-│           └── is_free.json            # Real-time parking slot occupancy status JSON
-└── tmp_files/                          # Runtime temporary folder for frames and logs
-```
+- [Python 3.8+](https://www.python.org/downloads/)
+- [Git](https://git-scm.com/)
+- Tkinter library installed on your system (e.g., `sudo apt install python3-tk` on Debian/Ubuntu)
 
----
+### Quick Start
 
-## 💻 Requirements & Installation
-
-### 1. Prerequisites
-* Python 3.8+
-* Linux / macOS / Windows
-* Tkinter support (required for the slot selection GUI)
-
-### 2. Quick Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/Matuker/parking_detection.git
-cd parking_detection
-
-# (Optional) Create & activate a virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Linux/macOS
-# venv\Scripts\activate   # On Windows
-
-# Install required Python packages
-pip install ultralytics opencv-python pillow yt-dlp numpy
-```
-
-*(Note for Ubuntu/Debian users: Install `python3-tk` if Tkinter is missing: `sudo apt install python3-tk`)*
-
----
-
-## 📖 Usage Guide
-
-Execution is handled via [`main.py`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/main.py) with two main subcommands.
-
-### Step 1: Parking Slot Selection (`selection`)
-
-Before running detection, define the parking slot coordinates on a representative frame or live stream.
-
-```bash
-python3 main.py selection <image_path_or_youtube_url>
-```
-
-**Examples:**
-```bash
-python3 main.py selection source-photos/parking.jpg
-python3 main.py selection https://www.youtube.com/watch?v=EXAMPLE_ID
-```
-
-#### GUI Hotkeys in Selection Mode:
-| Key / Input | Action |
-| :--- | :--- |
-| **Left Click + Drag** | Draw a rectangle box over a parking slot |
-| **Arrow Keys (`Up` / `Down` / `Left` / `Right`)** | Fine-tune & nudge the selected bounding box position |
-| **Spacebar (`Space`)** | Confirm and register current slot |
-| **`n` Key** | Toggle spot status (Regular Slot ↔ Handicapped Spot) |
-| **`s` Key** | Save all defined coordinates to `tmp_files/coords.txt` |
-| **`q` Key** | Exit selection mode |
-
----
-
-### Step 2: Real-Time Detection (`detection`)
-
-Once `tmp_files/coords.txt` is generated, launch the real-time detection pipeline:
-
-```bash
-python3 main.py detection <image_path_or_youtube_url>
-```
-
-**Examples:**
-```bash
-python3 main.py detection source-photos/parking.jpg
-python3 main.py detection https://www.youtube.com/watch?v=EXAMPLE_ID
-```
-
-During execution:
-1. Annotated frames are generated and saved to `tmp_files/frame.jpg`.
-2. Parking slot states are exported live to `strona_internetowa/kod_strony/data/is_free.json`.
-
----
-
-## 🌐 Web Dashboard
-
-The repository includes a web frontend located at `strona_internetowa/kod_strony/`.
-
-1. Open [`main.html`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/strona_internetowa/kod_strony/main.html) in any modern browser.
-2. The page dynamically polls `data/is_free.json` to present a live visual indicator of free versus occupied spots.
-
----
-
-## 🧠 Custom Model Training
-
-To train YOLOv8 on your own custom dataset:
-
-1. Prepare your dataset in standard YOLO format.
-2. Run the training script:
+1. **Clone the repository**:
    ```bash
-   python3 train_model.py
+   git clone https://github.com/Matuker/parking_detection.git
+   cd parking_detection
    ```
-3. Move the output weights `.pt` into the `models/` directory.
 
----
+2. **Create and activate a virtual environment** *(optional but recommended)*:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # On Linux/macOS
+   # venv\Scripts\activate   # On Windows
+   ```
 
-## 📄 License
+3. **Install dependencies**:
+   ```bash
+   pip install ultralytics opencv-python pillow yt-dlp numpy
+   ```
 
-Distributed under the GPL License. See standard GPL guidelines for details.
+4. **Define Parking Slots (Selection Mode)**:
+   Run the interactive selection tool to define parking slot coordinates:
+   ```bash
+   python3 main.py selection source-photos/parking.jpg
+   ```
+   * **Left-click + Drag**: Draw a parking slot.
+   * **Arrow Keys**: Adjust bounding box position.
+   * **Spacebar**: Save current slot.
+   * **`n`**: Toggle regular ↔ handicapped spot tag.
+   * **`s`**: Export all coordinates to `tmp_files/coords.txt`.
+   * **`q`**: Quit GUI.
+
+5. **Run Real-Time Detection**:
+   ```bash
+   python3 main.py detection source-photos/parking.jpg
+   ```
+
+6. **View Web Dashboard**:
+   Open [`strona_internetowa/kod_strony/main.html`](file:///mnt/GAMMIX/Code%20Projekty/parking_detection/strona_internetowa/kod_strony/main.html) in your browser to inspect live parking occupancy updates.
+
+## Authors
+
+- [Matuker](https://github.com/Matuker)
+
+## License
+
+This project is licensed under the GPL v3 License.
